@@ -1,0 +1,82 @@
+GRIDIRON SHUFFLE - PLAY IT ON YOUR IPHONE
+=========================================
+
+This folder is the whole game. Put it online once (free), then add it to your
+iPhone's Home Screen. It then opens full screen with its own icon, like an app,
+and keeps working with no internet after the first launch.
+
+WHAT'S IN THE FOLDER
+  index.html              the game
+  sprites/                the 42 player pictures
+  icons/                  the home-screen icon
+  manifest.webmanifest    tells the phone the app's name, icon and full-screen mode
+  sw.js                   saves the game on the phone so it works offline
+  HOW-TO-INSTALL.txt      this file
+
+Keep all of these together, in the same folder structure.
+
+
+STEP 1 - PUT IT ONLINE (pick ONE option)
+----------------------------------------
+
+OPTION A: Netlify Drop (easiest, about 2 minutes, no coding)
+  1. On your PC, go to  https://app.netlify.com/drop
+  2. Make a free account if it asks.
+  3. Drag the whole "GridironShuffle" folder onto the page.
+  4. Wait for it to finish. You get a link like  https://something-random.netlify.app
+  5. (Optional) In Site settings > Change site name, rename it,
+     e.g.  https://gridiron-shuffle.netlify.app
+
+OPTION B: GitHub Pages (free, good if you want version history)
+  1. Make a free account at https://github.com
+  2. Click "+" (top right) > New repository. Name it  gridiron-shuffle
+     Set it to Public. Click Create repository.
+  3. Click "uploading an existing file". Drag in EVERYTHING inside the
+     GridironShuffle folder (index.html, sw.js, manifest.webmanifest, and the
+     sprites and icons folders). Click Commit changes.
+  4. Go to Settings > Pages. Under "Branch" choose  main  and  / (root).
+     Click Save.
+  5. Wait 1-2 minutes. Your link will be
+     https://YOUR-USERNAME.github.io/gridiron-shuffle/
+
+Either way, the link must start with https:// (both options do this for you).
+
+
+STEP 2 - ADD IT TO YOUR IPHONE HOME SCREEN
+------------------------------------------
+  1. On your iPhone, open your link in SAFARI (it must be Safari).
+  2. Tap the Share button (square with the arrow pointing up).
+  3. Scroll down and tap  "Add to Home Screen".
+  4. Tap  Add.
+  5. Open the game from the new football icon on your Home Screen.
+     Turn the phone sideways to play.
+
+Open it once while you have internet. After that it works offline.
+
+
+UPDATING THE GAME LATER
+-----------------------
+  1. Replace the changed files on Netlify (drag the folder again) or GitHub
+     (upload the new files).
+  2. Open sw.js and change  gs-v1  to  gs-v2  (then gs-v3 next time, and so on)
+     and upload it too. This tells phones to grab the new version.
+  3. On the iPhone, close the app fully and open it again (twice if needed).
+
+
+YOUR SAVE DATA
+--------------
+  - Your team, players, level and currencies are saved on the phone.
+  - The Home Screen app and Safari keep SEPARATE saves.
+  - iPhone can clear saved data for web apps you haven't opened in a long
+    time. Use EXPORT SAVE in the main menu now and then, and keep the code
+    (paste it into Notes). IMPORT SAVE brings it back on any device.
+
+
+GOOD TO KNOW
+------------
+  - Sound starts after your first tap (Power on). If you hear nothing, check
+    the silent switch on the side of the iPhone.
+  - Anyone you send the link to can play and add it to their own Home Screen.
+  - Fonts: the menu and card fonts use free fallbacks. If you buy licenses
+    for Craze, Racing Hard or Tempel Ploy, send me the font files and I'll
+    build them into the game.
