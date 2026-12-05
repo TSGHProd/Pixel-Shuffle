@@ -543,6 +543,31 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #rotate svg{width:96px;height:96px;animation:rot 1.8s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
+/* ===== main menu: landscape layout (iPhone first, desktop too) ===== */
+@media (orientation:landscape){
+ #menu .mwrap{max-width:none;margin:0;gap:0;
+   padding:1vh max(1.8vw,env(safe-area-inset-right)) 0 max(1.8vw,env(safe-area-inset-left));
+   grid-template-rows:10vh minmax(0,1fr) 25vh}
+ /* top bar fills the top band */
+ #menu .topbar{height:10vh;gap:.7vw;align-items:stretch}
+ #menu .topbar .pnl{padding-top:0;padding-bottom:0}
+ #menu .lvl{gap:10px}
+ #menu .lvl b{line-height:1}
+ #menu .cur{min-width:0;flex:0 1 13vw}
+ #menu .plus{width:auto;aspect-ratio:1}
+ /* middle: card | featured box | card */
+ #menu .mmid{grid-template-columns:minmax(0,1fr) 46vw minmax(0,1fr);gap:0;align-items:center}
+ #menu .mside{display:flex!important;height:100%;align-items:center}
+ #menu .mside .card{--cw:min(22vw,43vh);position:relative;z-index:3}
+ #menu .tbd{height:57vh;width:100%;margin-top:3vh}
+ /* bottom band: tall buttons, label sits on top of the 3D icon */
+ #menu .modes{height:18vh;align-self:start;flex-wrap:nowrap!important;gap:.6vw}
+ #menu .tile{min-height:0!important;height:100%;flex:1 1 0!important;padding:3px;justify-content:center}
+ #menu .tile img{width:100%;height:100%;max-height:none;max-width:none;flex:1;object-fit:contain}
+ #menu .tile b{position:absolute;left:0;right:0;bottom:14%;text-align:center;z-index:2;pointer-events:none}
+ #menu .mini{height:100%;min-height:0!important;align-self:stretch;flex:0 0 auto!important;width:clamp(56px,7vw,90px)!important;flex-direction:column!important;order:0!important}
+ #menu .dev{bottom:max(.6vh,env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
