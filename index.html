@@ -568,6 +568,21 @@ input,textarea{-webkit-user-select:text;user-select:text}
  #menu .mini{height:100%;min-height:0!important;align-self:stretch;flex:0 0 auto!important;width:clamp(56px,7vw,90px)!important;flex-direction:column!important;order:0!important}
  #menu .dev{bottom:max(.6vh,env(safe-area-inset-bottom))}
 }
+/* menu tweaks v2 */
+#menu .plus{filter:none!important;cursor:pointer}
+.setbox .setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.setbox .setrow span{font-size:15px;color:#d7e0ea}
+.setbox .sndb{width:52px;height:46px;background:#2a3a50;box-shadow:inset 0 0 0 2px #000;display:flex;align-items:center;justify-content:center}
+.setbox .sndb svg{width:24px;height:24px}
+.setbox .setrow .btn{min-width:150px}
+#menu .tile b{font-size:clamp(10.8px,1.5vw,16.8px)}
+#menu .tlogo svg{width:clamp(32.4px,4.5vw,45px)}
+@media (orientation:landscape){
+ #menu .mwrap{grid-template-rows:10vh minmax(0,1fr) 20vh;padding-bottom:max(1.5vh,env(safe-area-inset-bottom))}
+ #menu .modes{align-self:end;height:18vh}
+ #menu .mside .card{--cw:min(20.9vw,40.85vh)}
+}
+.setbox #sndTitle{position:static!important;top:auto;right:auto}
 </style>
 </head>
 <body>
@@ -597,7 +612,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="pnl cur gl" style="--d:.35s" title="Cash" aria-label="Cash"><span id="icCash"></span><b id="uCash">0</b></div>
       <div class="pnl cur gl" style="--d:.42s" title="Contracts" aria-label="Contracts"><span id="icCon"></span><b id="uCon">0</b></div>
       <div class="pnl cur gl" style="--d:.49s" title="Tickets" aria-label="Tickets"><span id="icTix"></span><b id="uTix">0</b></div>
-      <button class="pnl plus gl" style="--d:.56s" data-soon="Store top-ups" aria-label="Add currency (coming soon)">+</button>
+      <button class="pnl plus gl" style="--d:.56s" id="bSettings" aria-label="Settings">+</button>
     </div>
     <div class="mmid">
       <div class="mside gl" style="--d:.7s" id="cardL"></div>
@@ -613,14 +628,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <button class="tile off gl" style="--d:1.06s" data-soon="Towers"><img alt="" data-vox="towers"><b>TOWERS</b></button>
       <button class="tile off gl" style="--d:1.12s" data-soon="Tourney"><img alt="" data-vox="tourney"><b>TOURNEY</b></button>
       <button class="tile off gl" style="--d:1.18s" data-soon="League"><img alt="" data-vox="league"><b>LEAGUE</b></button>
-      <button class="tile gl" style="--d:1.24s" id="bExhib"><img alt="" data-vox="exhibition"><b>EXHIBITION</b></button>
+      <button class="tile gl" style="--d:1.24s" id="bExhib"><img alt="" data-vox="exhibition"><b>VERSUS</b></button>
       <button class="tile off gl" style="--d:1.3s" data-soon="Shop"><img alt="" data-vox="shop"><b>SHOP</b></button>
       <button class="mini gl" style="--d:1.36s" id="bExport"><span id="icExp"></span><b>EXPORT SAVE</b></button>
     </div>
   </div>
   <div class="scan"></div>
   <canvas id="noise"></canvas>
-  <div class="dev"><button class="sndb" id="sndTitle" aria-label="Sound on or off"></button><button id="dReplay">Replay intro</button><button id="dReset">Start over</button></div>
+  
 </section>
 
 <section id="lineup" class="screen">
@@ -700,11 +715,19 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div></div>
 
 <div class="modal" id="mExh" role="dialog" aria-modal="true" aria-labelledby="hExh"><div class="box">
-  <h2 id="hExh">Exhibition</h2>
+  <h2 id="hExh">Versus</h2>
   <p>Pick an opponent to battle.</p>
   <div class="teams" id="eTeams"></div>
   <div class="segx" id="eDiff"><button data-d="0" class="sel">Rookie</button><button data-d="1">Pro</button><button data-d="2">All-Pro</button></div>
   <div class="row"><button class="btn gold" id="eGo">Play</button><button class="btn alt" id="eBack">Back</button></div>
+</div></div>
+
+<div class="modal" id="mSet" role="dialog" aria-modal="true" aria-labelledby="hSet"><div class="box setbox">
+  <h2 id="hSet">Settings</h2>
+  <div class="setrow"><span>Sound</span><button class="sndb" id="sndTitle" aria-label="Sound on or off"></button></div>
+  <div class="setrow"><span>Watch the studio intro again</span><button class="btn" id="dReplay">Replay intro</button></div>
+  <div class="setrow"><span>Erase your save and start fresh</span><button class="btn alt" id="dReset">Start over</button></div>
+  <div class="row"><button class="btn gold" id="setClose">Close</button></div>
 </div></div>
 
 <div class="modal" id="mSave" role="dialog" aria-modal="true" aria-labelledby="hSave"><div class="box">
@@ -1214,12 +1237,14 @@ function openMenu(fresh){
 $('icCash').innerHTML=IC.cash;$('icCon').innerHTML=IC.contract;$('icTix').innerHTML=IC.ticket;$('icImp').innerHTML=IC.imp;$('icExp').innerHTML=IC.exp;
 document.querySelectorAll('[data-vox]').forEach(im=>{im.src=voxIcon(im.dataset.vox)});
 document.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',()=>{sfx.deny();toast(`${b.dataset.soon}: under construction`)}));
+$('bSettings').onclick=()=>{sndUI();openModal('mSet')};
+$('setClose').onclick=closeModals;
 $('dReplay').onclick=async()=>{closeModals();await runSplash();openMenu(true)};
 $('dReset').onclick=()=>{if(!$('dReset').dataset.arm){$('dReset').dataset.arm=1;$('dReset').textContent='Tap again to erase save';setTimeout(()=>{delete $('dReset').dataset.arm;$('dReset').textContent='Start over'},2500);return}
   delete $('dReset').dataset.arm;$('dReset').textContent='Start over';SAVE=JSON.parse(JSON.stringify(DEFAULT_SAVE));MY=null;persist();toast('Save erased');openMenu(false)};
 
 /* --- first boot + creator --- */
-$('fNo').onclick=()=>{SAVE.booted=true;persist();closeModals();toast('No problem. Exhibition will ask you to create a team first.')};
+$('fNo').onclick=()=>{SAVE.booted=true;persist();closeModals();toast('No problem. Versus will ask you to create a team first.')};
 $('fYes').onclick=()=>{SAVE.booted=true;persist();TC.after='practice';openCreator()};
 const PALETTE=['#c8102e','#e0443b','#f26b1d','#f0b323','#ffd400','#2ec4b6','#1f6b3a','#0e7c86','#2f8cf0','#13294b','#4b2a7b','#e5527a','#7a5230','#4a5560','#1b1b1d','#f4f4f4'];
 const MASKCOL=['#aab1ba','#f2f2f2','#1d1f24','#ffcc33','#c8102e','#2f8cf0','#1f6b3a','#e5527a'];
