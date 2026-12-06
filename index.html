@@ -228,6 +228,10 @@ h2{font-size:clamp(34px,6vw,48px)}
 
 /* ===== PIXEL EDITION overrides ===== */
 canvas#bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#ezWrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ezimg{position:absolute;pointer-events:none;visibility:hidden;will-change:transform,opacity}
+.ezimg img{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas#bgp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 body{font-family:Silkscreen,monospace;background:#071226}
 h2{font-size:clamp(16px,3.4vw,26px);line-height:1.3;text-shadow:3px 3px 0 #000}
 .sub{font-size:14px}
@@ -836,6 +840,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   </div>
   <div class="field" id="field">
     <canvas id="bg" aria-hidden="true"></canvas>
+    <div id="ezWrap" aria-hidden="true"></div><canvas id="bgp" aria-hidden="true"></canvas>
     <div class="cards"><div class="crow" id="crow"></div><div class="edge" id="edge"></div></div>
     <div class="pop" id="pop"></div>
     <div class="tip" id="tip"></div>
@@ -1581,6 +1586,8 @@ function coinToss(ot){
 /* ---------- pixel stadium background ---------- */
 const FONT={0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111']};
 const hsh=(a,b)=>((Math.imul(a,73856093)^Math.imul(b,19349663))>>>0)%997/997;
+const EZ_ON=true;/* end-zone corner stands: slide in from the 10 to the end zone */
+const EZK=[["l", 0, "left_corner.webp", 0.0, 0.12564, 0.15166, 0.55897, 0.68462], ["r", 100, "right_corner.webp", 0.84834, 0.12564, 0.15166, 0.55897, 0.68462]];
 const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
   setup(){
     this.cv=$('bg');this.cx=this.cv.getContext('2d');this.cam=this.target=20;this.ex=0;this.conf=[];this.W=0;
@@ -1591,7 +1598,7 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
     const r=$('field').getBoundingClientRect();if(!r.width||!r.height)return;
     const W=r.width<560?200:320,H=Math.max(100,Math.round(W*r.height/r.width));
     if(W===this.W&&H===this.H)return;
-    this.W=W;this.H=H;this.cv.width=W;this.cv.height=H;
+    this.W=W;this.H=H;this.pc=$('bgp').getContext('2d');$('bgp').width=W;$('bgp').height=H;this.cv.width=W;this.cv.height=H;
     this.sT=Math.round(H*.13);this.sB=Math.round(H*.45);this.hz=Math.round(H*.5);
     this.img=this.cx.createImageData(W,H-this.hz);
     const cw=W*2,ch=this.sB-this.sT,cr=document.createElement('canvas');cr.width=cw;cr.height=ch;const c=cr.getContext('2d');
@@ -1632,7 +1639,7 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
       const hashRow=(dz>3.75&&dz<4.35)||(dz>8.6&&dz<9.3)||(dz>.45&&dz<.95),numRow=dz>=1.35&&dz<3.35,gy=Math.floor((3.35-dz)/.4);
       for(let x=0;x<W;x++){
         const X=cam+(x-W/2+.5)/s;let r,g,b;
-        if(X<-10||X>110){r=18;g=62;b=32}
+        if(X<-10||X>110){r=30;g=100;b=48}
         else if(X<0||X>100){const c=X<0?this.ezL:this.ezR,st=(Math.floor(X*1.1)+Math.floor(dz*1.1))&1;r=c[0];g=c[1];b=c[2];if(st){r*=.78;g*=.78;b*=.78}}
         else{
           const band=Math.floor(X/5)&1,n=hsh(Math.floor(X*4)+999,Math.floor(dz*4))*16-8;
@@ -1654,8 +1661,37 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
       }
     }
     cx.putImageData(this.img,0,hz);
+    /* end-zone grandstands: the user's per-yard-line pictures, pinned to the grass, swapped by yard line */
+    if(EZ_ON){const D=H-hz,o=D*26/94,sN=W/26,Kk=(D+o)/sN,Vy=hz-o,fw=this.cv.clientWidth/W,cam=this.cam;
+     if(!this.ezEls){const wrap=$('ezWrap');this.ezEls=EZK.map(k=>{const im=document.createElement('div');im.className='ezimg';im.innerHTML='<img alt="" decoding="async" src="sprites/crowd/'+k[2]+'"><img class="ezc" alt="" decoding="async" src="sprites/crowd/c_'+k[2]+'">';
+       im.style.left=(k[3]*100)+'%';im.style.top=(k[4]*100)+'%';im.style.width=(k[5]*100)+'%';im.style.height=(k[6]*100)+'%';wrap.appendChild(im);return im})}
+     const op=new Array(EZK.length).fill(0),B=.8,jy=this.ex>.3&&(this.frame>>3)%2?-(this.cv.clientHeight/H):0;
+     if(jy!==this.ezJ){this.ezJ=jy;const tf=jy?'translateY('+jy.toFixed(1)+'px)':'';this.ezEls.forEach(el=>{el.lastChild.style.transform=tf})}
+     /* exact picture when the ball sits on a yard line; between lines use the one on the end-zone side (its outer edge stays off screen); quick fade when it swaps */
+     if(!this.ezOp)this.ezOp=new Array(EZK.length).fill(0);
+     ['l','r'].forEach(sd=>{let ks=EZK.map((k,i)=>[k[1],i]).filter(([c,i])=>EZK[i][0]===sd).sort((a,b)=>a[0]-b[0]);
+       if(sd==='l')ks=ks.map(([c,i])=>[100-c,i]).reverse();
+       const c=sd==='l'?100-cam:cam;let j=ks.findIndex(k=>k[0]>=c-.08);if(j<0)j=ks.length-1;op[ks[j][1]]=1});
+     for(let i=0;i<op.length;i++){const d=op[i]-this.ezOp[i];this.ezOp[i]=Math.abs(d)<.2?op[i]:this.ezOp[i]+Math.sign(d)*.2;op[i]=this.ezOp[i]}
+     this.ezEls.forEach((el,i)=>{const k=EZK[i],s=k[5]*W/10,dx=(k[1]-cam)*s;/* fully off screen at the 10, fully in at the goal line */
+       if(op[i]<.01||Math.abs(dx)>=W||Math.abs(k[1]-cam)>10){if(el.style.visibility!=='hidden')el.style.visibility='hidden';return}
+       el.style.visibility='visible';el.style.opacity=op[i]>.99?'':op[i].toFixed(2);el.style.transform='translateX('+(dx*fw).toFixed(1)+'px)'})}
+    {const cx=this.pc;cx.clearRect(0,0,W,H);
+    /* goal posts at the back of each end zone */
+    {const scr=(X,dz)=>{const yy=(D+o)/(dz/Dz+1)-o,s=sN*(yy+o)/(D+o);return [W/2-.5+(X-cam)*s,hz+yy,s]};
+     const line=(a,b,t,col)=>{const n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])))+1;cx.fillStyle=col;for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;cx.fillRect(Math.round(x-t/2),Math.round(y-t/2),Math.max(1,Math.round(t)),Math.max(1,Math.round(t)))}};
+     [-10,110].forEach(X=>{
+       const c=scr(X,10),l=scr(X,8.2),r2=scr(X,11.8);if(c[0]<-40||c[0]>W+40)return;
+       const t=Math.max(1,c[2]*.2),bh=2.2,uh=5.2;
+       const up=(p,h)=>[p[0],p[1]-h*p[2]];
+       const cl=up(l,bh),cr=up(r2,bh),cc=up(c,bh);
+       [[1,1,'rgba(0,0,0,.55)']].forEach(([ox,oy,sc])=>{line([c[0]+ox,c[1]+oy],[cc[0]+ox,cc[1]+oy],t,sc);line([cl[0]+ox,cl[1]+oy],[cr[0]+ox,cr[1]+oy],t,sc);line([cl[0]+ox,cl[1]+oy],[up(l,bh+uh)[0]+ox,up(l,bh+uh)[1]+oy],t*.8,sc);line([cr[0]+ox,cr[1]+oy],[up(r2,bh+uh)[0]+ox,up(r2,bh+uh)[1]+oy],t*.8,sc)});
+       line(c,cc,t,'#e8b800');line(cl,cr,t,'#ffd400');
+       line(cl,up(l,bh+uh),t*.8,'#ffd400');line(cr,up(r2,bh+uh),t*.8,'#ffd400');
+       cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(Math.round(c[0]-t*1.5),Math.round(c[1]),Math.round(t*3),Math.max(1,Math.round(t*.6)));
+     });}
     /* confetti */
-    for(let k=this.conf.length-1;k>=0;k--){const p=this.conf[k];p.x+=p.vx+Math.sin((this.frame+k)*.1)*.15;p.y+=p.vy;if(p.y>H){this.conf.splice(k,1);continue}if(p.y>=0){cx.fillStyle=p.c;cx.fillRect(Math.floor(p.x),Math.floor(p.y),p.s,p.s)}}
+    for(let k=this.conf.length-1;k>=0;k--){const p=this.conf[k];p.x+=p.vx+Math.sin((this.frame+k)*.1)*.15;p.y+=p.vy;if(p.y>H){this.conf.splice(k,1);continue}if(p.y>=0){cx.fillStyle=p.c;cx.fillRect(Math.floor(p.x),Math.floor(p.y),p.s,p.s)}}}
   },
   start(){this.on=true;this.resize();const loop=()=>{if(!this.on)return;this.cam+=(this.target-this.cam)*.07;this.ex*=.985;this.draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)},
   stop(){this.on=false}
