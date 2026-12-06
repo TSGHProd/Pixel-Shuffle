@@ -179,7 +179,7 @@ h2{font-size:clamp(34px,6vw,48px)}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-3deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1) rotate(-3deg)}}
 .tip{position:absolute;left:10px;top:10px;max-width:min(330px,70%);background:rgba(5,9,14,.88);border:1px solid rgba(255,255,255,.18);border-left:4px solid var(--gold);border-radius:8px;padding:7px 10px;font-size:15px;font-weight:600;line-height:1.2;z-index:3;transition:opacity .25s}
 .tip:empty{opacity:0}
-.ctl{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#101924,#070c12);border-top:2px solid #000;z-index:5}
+.ctl{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + var(--sab));background:linear-gradient(#101924,#070c12);border-top:2px solid #000;z-index:5}
 .ib{position:relative;width:62px;height:56px;border-radius:12px;background:linear-gradient(#2b9bff,#1263c9);box-shadow:0 3px 0 #0a3a7a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .ib svg{width:24px;height:24px}
 .ib small{font-size:12px;letter-spacing:.5px;line-height:1}
@@ -537,8 +537,8 @@ label.f{display:block;font-size:11px;color:var(--mut);margin:12px 0 6px;letter-s
 /* ===== iPhone home-screen app ===== */
 html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,textarea{-webkit-user-select:text;user-select:text}
-#app,#boot,#splash,#menu,.clash,.modal{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-#game .ctl{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#app,#boot,#splash,#menu,.clash,.modal{padding-left:var(--sal);padding-right:var(--sar)}
+#game .ctl{padding-bottom:max(10px,var(--sab))}
 #rotate{position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#05080f;color:#fff;text-align:center;padding:24px;font:14px/1.5 'Press Start 2P',monospace}
 #rotate svg{width:96px;height:96px;animation:rot 1.8s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
@@ -546,7 +546,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* ===== main menu: landscape layout (iPhone first, desktop too) ===== */
 @media (orientation:landscape){
  #menu .mwrap{max-width:none;margin:0;gap:0;
-   padding:1vh max(1.8vw,env(safe-area-inset-right)) 0 max(1.8vw,env(safe-area-inset-left));
+   padding:1vh max(1.8vw,var(--sar)) 0 max(1.8vw,var(--sal));
    grid-template-rows:10vh minmax(0,1fr) 25vh}
  /* top bar fills the top band */
  #menu .topbar{height:10vh;gap:.7vw;align-items:stretch}
@@ -566,7 +566,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
  #menu .tile img{width:100%;height:100%;max-height:none;max-width:none;flex:1;object-fit:contain}
  #menu .tile b{position:absolute;left:0;right:0;bottom:14%;text-align:center;z-index:2;pointer-events:none}
  #menu .mini{height:100%;min-height:0!important;align-self:stretch;flex:0 0 auto!important;width:clamp(56px,7vw,90px)!important;flex-direction:column!important;order:0!important}
- #menu .dev{bottom:max(.6vh,env(safe-area-inset-bottom))}
+ #menu .dev{bottom:max(.6vh,var(--sab))}
 }
 /* menu tweaks v2 */
 #menu .plus{filter:none!important;cursor:pointer}
@@ -578,11 +578,180 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #menu .tile b{font-size:clamp(10.8px,1.5vw,16.8px)}
 #menu .tlogo svg{width:clamp(32.4px,4.5vw,45px)}
 @media (orientation:landscape){
- #menu .mwrap{grid-template-rows:10vh minmax(0,1fr) 20vh;padding-bottom:max(1.5vh,env(safe-area-inset-bottom))}
+ #menu .mwrap{grid-template-rows:10vh minmax(0,1fr) 20vh;padding-bottom:max(1.5vh,var(--sab))}
  #menu .modes{align-self:end;height:18vh}
  #menu .mside .card{--cw:min(20.9vw,40.85vh)}
 }
 .setbox #sndTitle{position:static!important;top:auto;right:auto}
+
+/* iPhone test view */
+:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px)}
+#simWrap{position:fixed;inset:0;z-index:2000;background:#0b0e14;display:flex;flex-direction:column;font-family:Silkscreen,monospace}
+.simBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#141a24;box-shadow:0 2px 0 #000}
+.simBar b{font:12px 'Press Start 2P',monospace;color:#ffd400;margin-right:auto}
+.simBar select{font:14px Silkscreen,monospace;background:#05090e;color:#fff;border:0;box-shadow:inset 0 0 0 2px #3a5a80;padding:8px;min-height:40px}
+.simBar .btn{min-height:40px;padding:6px 14px;font-size:11px}
+.simStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.simPhone{position:relative;flex:none;background:#000;border-radius:48px;box-shadow:0 0 0 14px #1d2129,0 0 0 16px #3a404c,0 30px 60px rgba(0,0,0,.6);overflow:hidden;transform-origin:center}
+.simPhone iframe{width:100%;height:100%;border:0;display:block;background:#000;clip-path:inset(0 round 46px)}
+.simPhone.nonotch iframe{clip-path:none}
+.simNotch{position:absolute;left:0;top:50%;width:30px;height:160px;transform:translateY(-50%);background:#000;border-radius:0 22px 22px 0;pointer-events:none}
+.simPhone.isl .simNotch{left:12px;width:34px;height:120px;border-radius:18px}
+.simPhone.nonotch{border-radius:18px}.simPhone.nonotch .simNotch,.simPhone.nonotch .simHome{display:none}
+.simHome{position:absolute;left:50%;bottom:8px;width:200px;height:5px;margin-left:-100px;border-radius:3px;background:rgba(255,255,255,.75);pointer-events:none}
+.simNote{margin:0;padding:8px 14px 12px;text-align:center;font-size:12px;color:#8a96a3}
+/* menu tweaks v3 */
+.feat{position:relative;min-height:0;height:100%;display:flex;flex-direction:column}
+.slides{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none;touch-action:pan-x;cursor:grab}
+.slides::-webkit-scrollbar{display:none}
+.slides.drag{scroll-snap-type:none;cursor:grabbing}
+.slides .tbd.slide{flex:0 0 100%;min-width:0;height:100%!important;margin:0!important;scroll-snap-align:start;user-select:none}
+.slides .tbd em{font-style:normal;font-size:12px;color:#7d8792}
+.sarr{position:absolute;top:50%;transform:translateY(-60%);width:34px;height:44px;background:rgba(0,0,0,.55);box-shadow:0 0 0 2px #000;font-size:14px;z-index:3}
+.sarr.l{left:6px}.sarr.r{right:6px}
+.dots{display:flex;gap:8px;justify-content:center;padding:6px 0 0}
+.dots button{width:12px;height:12px;background:#3a4552;box-shadow:0 0 0 2px #000}
+.dots button.on{background:#ffd400}
+#menu .tile b{font-size:clamp(12.4px,1.725vw,19.3px)}
+#menu .mini{gap:0}
+#menu .mini svg{width:60%;height:auto;max-width:44px}
+@media (orientation:landscape){
+ #menu .feat{height:60vh;margin-top:2vh}
+ #menu .mini{width:11vh!important;height:11vh!important;align-self:center!important;padding:0}
+ #menu .mside .card{--cw:min(20.9vw,40.85vh);transform:rotate(calc(var(--rot) * .5));margin-top:1vh}
+}
+.slides .tbd.slide{opacity:1!important;filter:none!important;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 14px,transparent 14px 28px),linear-gradient(#202a36,#121821)!important}
+.slides .tbd.slide>*{filter:grayscale(1);opacity:.85}
+
+/* ===== in-game HUD v2 ===== */
+#game{position:fixed;inset:0;display:none;overflow:hidden}
+#game.on{display:block}
+#game .field{position:absolute;inset:0}
+#game .hudT{position:absolute;left:0;right:0;top:0;height:11.5vh;z-index:8;display:flex;pointer-events:none}
+#game .hudT>*{pointer-events:auto}
+#game .ltab{flex:none;width:calc(4vw + 16vh);height:17.5vh;background:#0d1a2b;box-shadow:0 3px 0 #000;display:flex;align-items:center;justify-content:center}
+#game .ltab.l{padding-left:1vw}#game .ltab.r{padding-right:1vw}
+#game .ltab svg.logo{width:15.5vh;height:auto;display:block}
+#game .hbar{flex:1;display:flex;align-items:center;gap:1vw;padding:0 1vw;background:#0d1a2b;box-shadow:0 3px 0 #000;height:100%}
+#game .hb{height:8.5vh;display:flex;align-items:center;justify-content:center;background:#05090e;box-shadow:inset 0 0 0 2px #24364c;font:clamp(10px,1.5vw,16px)/1 'Press Start 2P',monospace;color:#fff;white-space:nowrap;overflow:hidden}
+#game .hb.nm{flex:0 1 17vw;justify-content:flex-start;padding:0 .8vw;font-size:clamp(8px,1.15vw,13px);color:#cfd8e1;text-overflow:ellipsis}
+#game .hb.nm.r{justify-content:flex-end}
+#game .hb.sc{flex:0 0 9.5vw;gap:.5vw}
+#game .hb.sc b{font:clamp(14px,2.4vw,26px)/1 'Press Start 2P',monospace}
+#game .hb svg.poss{width:16px;height:11px;opacity:0;flex:none}
+#game .hb svg.poss.on{opacity:1}
+#game .hgap{flex:1}
+#game .hb.clk{flex:0 0 14vw;font-size:clamp(14px,2.4vw,26px)}
+#game .hb.hf{flex:0 0 7vw;flex-direction:column;gap:3px;font-size:clamp(9px,1.25vw,14px);color:#ffd400}
+#game .hb.hf small{font-size:.55em;color:#9fb0c0}
+#game .hb.dd{flex:0 0 14vw;color:#ffd400}
+/* cards */
+#game .cards{position:absolute;inset:0;display:block;padding:0;--pw:min(44vh,21vw);--sw:min(33vh,15.5vw)}
+#game .crow{position:absolute;inset:0;display:block}
+#game .slot{position:absolute;transform:translate(-50%,-50%)}
+#game .slot.pri.mine{left:calc(50% - 13.6vw);top:49.5vh}
+#game .slot.pri.opp{left:calc(50% + 13.6vw);top:49.5vh}
+#game .slot.sec.mine{left:calc(50% - 36.2vw);top:53vh}
+#game .slot.sec.opp{left:calc(50% + 36.2vw);top:53vh}
+#game .slot .lab{display:none}
+#game .vs{position:absolute;left:50%;top:45vh;transform:translate(-50%,-50%);width:auto;font-size:clamp(16px,2.6vw,30px)}
+#game .edge{position:absolute;left:50%;top:56vh;transform:translate(-50%,-50%);flex-direction:column;gap:4px;padding:6px 8px;border-radius:0}
+#game .edge .w{display:none}
+#game .tip{display:none!important}
+/* bottom controls: no bar, just buttons */
+#game .ctl{position:absolute;left:0;right:0;bottom:0;height:13vh;z-index:8;display:flex;align-items:center;gap:1vw;background:none!important;border:0!important;box-shadow:none!important;padding:0 max(4.5vw,var(--sar)) max(.8vh,calc(var(--sab)*.4)) max(4.5vw,var(--sal))}
+#game .ctl .ib{flex:0 0 9.4vw;width:auto;height:11.5vh}
+#game .ctl .sndb{flex:0 0 5.8vw;height:9vh;width:auto;position:static}
+#game .ctl .side{flex:0 0 13vw;height:8.5vh;display:flex;align-items:center;justify-content:center;background:rgba(5,9,14,.85);box-shadow:inset 0 0 0 2px #24364c,0 0 0 2px #000;font:clamp(9px,1.25vw,14px) 'Press Start 2P',monospace;margin-left:1.5vw}
+#game .ctl .side.o{color:#7dffad}#game .ctl .side.d{color:#ff8a83}
+#game .ctl .dir{position:static;transform:none;flex:1;height:8.5vh;display:flex;align-items:center;justify-content:center;background:rgba(5,9,14,.85);box-shadow:inset 0 0 0 2px #24364c,0 0 0 2px #000;font:clamp(9px,1.25vw,14px) 'Press Start 2P',monospace;margin-right:1.5vw;white-space:nowrap;overflow:hidden}
+#game .ctl .play{flex:0 0 15vw;min-width:0;height:11.5vh}
+#game .toss{z-index:9;padding:12vh 12px 4vh;gap:2vh}
+#game .toss .qcoin{width:auto;height:24vh}
+#game .toss p{font-size:clamp(11px,1.6vw,15px)}
+#game{min-height:0!important;height:auto!important}
+#game .ctl .side,#game .ctl .dir{height:5.5vh;background:rgba(5,9,14,.43)}
+
+/* ===== HUD v3 ===== */
+#game .edge,#game .ctl .side,#game .ctl .dir{display:none!important}
+#game .hudT{height:13.8vh}
+#game .ltab{width:11vw;height:18vh}
+#game .ltab svg.logo{width:min(15vh,8.5vw)}
+#game .hbar{gap:.3vw;padding:0 .3vw;justify-content:center}
+#game .hgap{display:none}
+#game .hb{height:10vh;padding:0 .4vw}
+#game .hb.nm{flex:0 0 13.3vw;justify-content:center;padding:0 .5vw;font-size:clamp(7px,min(1.35vw,3.2vh),13px);text-overflow:clip}
+#game .hb.nm.r{justify-content:center}
+#game .hb.sc{flex:0 0 9.3vw;gap:.4vw}
+#game .hb.sc b{font-size:clamp(11px,min(2.2vw,5vh),24px)}
+#game .hb svg.poss{width:min(1.8vw,14px);height:auto}
+#game .hb.clk{flex:0 0 12.2vw;font-size:clamp(11px,min(2.1vw,5vh),24px)}
+#game .hb.hf{flex:0 0 6.7vw;font-size:clamp(8px,min(1.25vw,3vh),14px)}
+#game .hb.dd{flex:0 0 12vw;font-size:clamp(8px,min(1.45vw,3.4vh),15px)}
+#game .ctl{padding-left:max(3.2vw,calc(var(--sal)*.6));padding-right:max(3.2vw,calc(var(--sar)*.6));justify-content:flex-start}
+#game .ctl .play{margin-left:auto}
+#game .toss{background:rgba(3,8,14,.86)}
+#game .field:has(.toss.on) .cards{visibility:hidden}
+.ctap{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);display:none;animation:blink 1.1s steps(2) infinite}
+.ctap.on{display:block}
+.clash{cursor:pointer}
+.ctap{position:static!important;transform:none!important;margin-top:1vh}
+.clash{gap:2.5vh}
+.cstage{height:min(36vw,52vh)!important}
+.cstage .hL,.cstage .hR{display:flex}
+.cstage .hL{justify-content:flex-end}.cstage .hR{justify-content:flex-start}
+.cstage .hL svg,.cstage .hR svg{width:auto!important;height:100%;max-width:100%}
+.cstage>div.hL,.cstage>div.hR{width:50.5%}
+
+/* ===== HUD v4 ===== */
+#game .hb{height:9.2vh;padding:0 .35vw;font-size:clamp(8px,min(2vw,4.6vh),22px)!important}
+#game .hb.nm{flex:0 0 16vw;font-size:clamp(7px,min(1.4vw,3.4vh),14px)!important}
+#game .hb.sc{flex:0 0 10.2vw}
+#game .hb.sc b{font-size:1em!important}
+#game .hb svg.poss{width:.8em}
+#game .hb.clk{flex:0 0 9.8vw}
+#game .hb.hf{flex:0 0 3.9vw;padding:0 .15vw;font-size:clamp(6px,min(.95vw,2.4vh),11px)!important;gap:1px}
+#game .hb.hf small{font-size:.62em}
+#game .hb.dd{flex:0 0 9.8vw;font-size:clamp(7px,min(1.4vw,3.4vh),15px)!important}
+#game .cards{--pw:min(41.8vh,19.95vw)}
+.ctap{background:none!important;box-shadow:none!important;border:0!important;color:rgba(255,255,255,.55)!important;font-size:9px!important;padding:4px 8px!important;min-height:0!important;text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+/* ===== HUD v5 ===== */
+#game .hbar{gap:.25vw}
+#game .hb{height:8.6vh}
+#game .hb.nm{flex:0 0 18.1vw}
+#game .hb.sc{flex:0 0 9vw}
+#game .hb.clk{flex:0 0 9.1vw}
+#game .hb.hf{flex:0 0 4vw}
+#game .hb.dd{flex:0 0 9.3vw}
+#game .hb.sc,#game .hb.clk{font-size:clamp(6.4px,min(1.6vw,3.68vh),17.6px)!important}
+.ctap{display:block!important;visibility:hidden}
+.ctap.on{visibility:visible}
+
+/* ===== HUD v5 ===== */
+#game .hbar{gap:.25vw}
+#game .hb{height:8.6vh}
+#game .hb.nm{flex:0 0 18.2vw}
+#game .hb.sc{flex:0 0 8.9vw;font-size:clamp(6.4px,min(1.6vw,3.68vh),17.6px)!important}
+#game .hb.clk{flex:0 0 9vw;font-size:clamp(6.4px,min(1.6vw,3.68vh),17.6px)!important}
+#game .hb.hf{flex:0 0 4vw}
+#game .hb.dd{flex:0 0 9.1vw}
+#game .hbar .hb.sc:nth-last-child(2){flex-basis:9vw}
+.ctap{display:block!important;visibility:hidden}
+.ctap.on{visibility:visible}
+.simHome{display:none!important}
+
+/* ===== HUD v5 ===== */
+#game .ltab{width:10.8vw}
+#game .hbar{gap:.2vw;padding:0}
+#game .hb{height:8.6vh}
+#game .hb.nm{flex:0 0 18.2vw}
+#game .hb.sc{flex:0 0 8.9vw;font-size:clamp(6.4px,min(1.6vw,3.68vh),17.6px)!important}
+#game .hb.clk{flex:0 0 9.5vw;font-size:clamp(6.4px,min(1.6vw,3.68vh),17.6px)!important}
+#game .hb.hf{flex:0 0 4vw}
+#game .hb.dd{flex:0 0 9.5vw}
+.ctap{display:block!important;visibility:hidden}
+.ctap.on{visibility:visible}
+.simHome{display:none!important}
 </style>
 </head>
 <body>
@@ -616,21 +785,22 @@ input,textarea{-webkit-user-select:text;user-select:text}
     </div>
     <div class="mmid">
       <div class="mside gl" style="--d:.7s" id="cardL"></div>
-      <div class="tbd gl" style="--d:.6s" aria-label="Featured event panel, under construction">
-        <svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg>
-        <b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span>
+      <div class="feat gl" style="--d:.6s" aria-roledescription="carousel" aria-label="Featured events">
+        <div class="slides" id="slides" tabindex="0"><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 1 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>1 / 4</em></div><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 2 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>2 / 4</em></div><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 3 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>3 / 4</em></div><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 4 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>4 / 4</em></div></div>
+        <button class="sarr l" id="sPrev" aria-label="Previous slide">&#9664;</button><button class="sarr r" id="sNext" aria-label="Next slide">&#9654;</button>
+        <div class="dots" id="sDots"><button aria-label="Go to slide 1"></button><button aria-label="Go to slide 2"></button><button aria-label="Go to slide 3"></button><button aria-label="Go to slide 4"></button></div>
       </div>
       <div class="mside gl" style="--d:.78s" id="cardR"></div>
     </div>
     <div class="modes">
-      <button class="mini gl" style="--d:.95s" id="bImport"><span id="icImp"></span><b>IMPORT SAVE</b></button>
+      <button class="mini gl" style="--d:.95s" id="bImport" aria-label="Import save" title="Import save"><span id="icImp"></span></button>
       <button class="tile off gl" style="--d:1s" data-soon="Gauntlet"><img alt="" data-vox="gauntlet"><b>GAUNTLET</b></button>
       <button class="tile off gl" style="--d:1.06s" data-soon="Towers"><img alt="" data-vox="towers"><b>TOWERS</b></button>
       <button class="tile off gl" style="--d:1.12s" data-soon="Tourney"><img alt="" data-vox="tourney"><b>TOURNEY</b></button>
       <button class="tile off gl" style="--d:1.18s" data-soon="League"><img alt="" data-vox="league"><b>LEAGUE</b></button>
       <button class="tile gl" style="--d:1.24s" id="bExhib"><img alt="" data-vox="exhibition"><b>VERSUS</b></button>
       <button class="tile off gl" style="--d:1.3s" data-soon="Shop"><img alt="" data-vox="shop"><b>SHOP</b></button>
-      <button class="mini gl" style="--d:1.36s" id="bExport"><span id="icExp"></span><b>EXPORT SAVE</b></button>
+      <button class="mini gl" style="--d:1.36s" id="bExport" aria-label="Export save" title="Export save"><span id="icExp"></span></button>
     </div>
   </div>
   <div class="scan"></div>
@@ -653,17 +823,22 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </section>
 
 <section id="game" class="screen">
-  <div class="sb">
-    <div class="st me"><div id="hMe"></div><div><div class="tn" id="nMe"></div><svg class="poss" id="pMe" viewBox="0 0 32 20"><ellipse cx="16" cy="10" rx="15" ry="9" fill="#a0522d"/><path d="M10 10h12M13 7v6M16 7v6M19 7v6" stroke="#fff" stroke-width="1.6"/></svg></div><div class="pts" id="sMe">0</div></div>
-    <div class="mid"><div class="clock" id="clock">15:00</div><div class="dd"><span>DOWN</span><span>TO GO</span><span>HALF</span><b id="down">1</b><b id="togo">80</b><b id="half">1</b></div></div>
-    <div class="st op"><div id="hOp"></div><div><div class="tn" id="nOp"></div><svg class="poss" id="pOp" viewBox="0 0 32 20" style="margin-left:auto;display:block"><ellipse cx="16" cy="10" rx="15" ry="9" fill="#a0522d"/><path d="M10 10h12M13 7v6M16 7v6M19 7v6" stroke="#fff" stroke-width="1.6"/></svg></div><div class="pts" id="sOp">0</div></div>
+  <div class="hudT">
+    <div class="ltab l"><div id="hMe"></div></div>
+    <div class="hbar">
+      <div class="hb nm" id="nMe"></div><div class="hb sc"><svg class="poss" id="pMe" viewBox="0 0 32 20"><ellipse cx="16" cy="10" rx="15" ry="9" fill="#a0522d"/><path d="M10 10h12M13 7v6M16 7v6M19 7v6" stroke="#fff" stroke-width="1.6"/></svg><b id="sMe">0</b></div>
+      <div class="hgap"></div>
+      <div class="hb clk" id="clock">15:00</div><div class="hb hf" id="half">1ST</div><div class="hb dd" id="dd">1 &amp; 80</div>
+      <div class="hgap"></div>
+      <div class="hb sc"><b id="sOp">0</b><svg class="poss" id="pOp" viewBox="0 0 32 20"><ellipse cx="16" cy="10" rx="15" ry="9" fill="#a0522d"/><path d="M10 10h12M13 7v6M16 7v6M19 7v6" stroke="#fff" stroke-width="1.6"/></svg></div><div class="hb nm r" id="nOp"></div>
+    </div>
+    <div class="ltab r"><div id="hOp"></div></div>
   </div>
   <div class="field" id="field">
     <canvas id="bg" aria-hidden="true"></canvas>
     <div class="cards"><div class="crow" id="crow"></div><div class="edge" id="edge"></div></div>
     <div class="pop" id="pop"></div>
     <div class="tip" id="tip"></div>
-    <div class="dir" id="dir"></div>
     <div class="toss" id="toss"></div>
   </div>
   <div class="ctl">
@@ -671,6 +846,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <button class="ib" id="bSwap" aria-label="Swap"><span class="n" id="nSwap">3</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><small>SWAP</small></button>
     <button class="sndb" id="sndGame" aria-label="Sound on or off"></button>
     <div class="side" id="side"></div>
+    <div class="dir" id="dir"></div>
     <button class="play" id="bPlay">PLAY</button>
   </div>
 </section>
@@ -727,6 +903,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <div class="setrow"><span>Sound</span><button class="sndb" id="sndTitle" aria-label="Sound on or off"></button></div>
   <div class="setrow"><span>Watch the studio intro again</span><button class="btn" id="dReplay">Replay intro</button></div>
   <div class="setrow"><span>Erase your save and start fresh</span><button class="btn alt" id="dReset">Start over</button></div>
+  <div class="setrow"><span>Test how it looks on an iPhone</span><button class="btn" id="dSim">Preview as iPhone</button></div>
   <div class="row"><button class="btn gold" id="setClose">Close</button></div>
 </div></div>
 
@@ -735,11 +912,39 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <div id="saveBody"></div>
 </div></div>
 
-<div class="clash" id="clash" aria-live="polite"><div class="cstage"><div class="hL" id="cHL"></div><div class="hR" id="cHR"></div><div class="cflash"></div></div><div class="cvs" id="cVs"></div></div>
+<div class="clash" id="clash" aria-live="polite"><div class="cstage"><div class="hL" id="cHL"></div><div class="hR" id="cHR"></div><div class="cflash"></div></div><div class="cvs" id="cVs"></div><button class="btn gold ctap" id="cTap">[tap to continue]</button></div>
 <div class="toast" id="toast"></div>
 
 <div class="banner" id="banner"><div class="band" id="band"><div class="bt" id="bt"></div><div class="bs" id="bs"></div></div></div>
 
+<script>
+/* ===== iPhone test view (Settings > Preview as iPhone) ===== */
+{
+const DEV={i14:{n:'iPhone 14 / 15',w:844,h:390,s:47,b:21,isl:false},i15p:{n:'iPhone 15 Pro / 16',w:852,h:393,s:59,b:21,isl:true},
+ i15pm:{n:'iPhone 15 Pro Max',w:932,h:430,s:59,b:21,isl:true},se:{n:'iPhone SE',w:667,h:375,s:0,b:0,isl:false}};
+const h=location.hash.slice(1);
+if(h.startsWith('sim-')){
+  const d=DEV[h.split('-')[1]];
+  if(d){const r=document.documentElement.style;r.setProperty('--sal',d.s+'px');r.setProperty('--sar',d.s+'px');r.setProperty('--sab',d.b+'px')}
+}
+function openSim(){
+  if(document.getElementById('simWrap'))return;
+  let key='i14';
+  const w=document.createElement('div');w.id='simWrap';
+  w.innerHTML=`<div class="simBar"><b>iPhone test view</b><select id="simDev" aria-label="Device">${Object.entries(DEV).map(([k,v])=>`<option value="${k}">${v.n} (${v.w}×${v.h})</option>`).join('')}</select><button class="btn" id="simReload">Restart game</button><button class="btn gold" id="simExit">Exit preview</button></div><div class="simStage" id="simStage"><div class="simPhone" id="simPhone"><iframe id="simFrame" title="Game on iPhone"></iframe><i class="simNotch"></i><i class="simHome"></i></div></div><p class="simNote">Same game and save as this page. Sizes, notch and safe areas match a sideways iPhone; touch and sound behave like a computer.</p>`;
+  document.body.appendChild(w);
+  const base=location.href.split('#')[0],P=document.getElementById('simPhone');
+  const load=()=>{const d=DEV[key];P.style.width=d.w+'px';P.style.height=d.h+'px';P.classList.toggle('isl',d.isl);P.classList.toggle('nonotch',!d.s);const old=document.getElementById('simFrame'),F=document.createElement('iframe');F.id='simFrame';F.title='Game on iPhone';F.src=base+'#sim-'+key+'-'+Date.now();old.replaceWith(F);fit()};
+  const fit=()=>{const d=DEV[key],st=document.getElementById('simStage');if(!st)return;const sc=Math.min(1,(st.clientWidth-40)/(d.w+28),(st.clientHeight-30)/(d.h+28));P.style.transform=`scale(${sc})`};
+  document.getElementById('simDev').onchange=e=>{key=e.target.value;load()};
+  document.getElementById('simReload').onclick=load;
+  document.getElementById('simExit').onclick=()=>{w.remove();removeEventListener('resize',fit)};
+  addEventListener('resize',fit);load();
+}
+window.openSim=openSim;
+}
+
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1237,8 +1442,23 @@ function openMenu(fresh){
 $('icCash').innerHTML=IC.cash;$('icCon').innerHTML=IC.contract;$('icTix').innerHTML=IC.ticket;$('icImp').innerHTML=IC.imp;$('icExp').innerHTML=IC.exp;
 document.querySelectorAll('[data-vox]').forEach(im=>{im.src=voxIcon(im.dataset.vox)});
 document.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',()=>{sfx.deny();toast(`${b.dataset.soon}: under construction`)}));
+
+/* featured slides: swipe, drag, arrows, dots */
+{const S=$('slides'),D=[...$('sDots').children],n=D.length;
+ const cur=()=>Math.round(S.scrollLeft/Math.max(1,S.clientWidth));
+ const go=i=>{i=(i+n)%n;S.scrollTo({left:i*S.clientWidth,behavior:'smooth'})};
+ const mark=()=>{const c=cur();D.forEach((d,i)=>d.classList.toggle('on',i===c))};
+ S.addEventListener('scroll',()=>{clearTimeout(mark.t);mark.t=setTimeout(mark,60)});
+ D.forEach((d,i)=>d.onclick=()=>go(i));
+ $('sPrev').onclick=()=>go(cur()-1);$('sNext').onclick=()=>go(cur()+1);
+ S.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}});
+ let dx=null,sl=0;S.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dx=e.clientX;sl=S.scrollLeft;S.classList.add('drag')});
+ addEventListener('pointermove',e=>{if(dx===null)return;S.scrollLeft=sl-(e.clientX-dx)});
+ addEventListener('pointerup',e=>{if(dx===null)return;const moved=e.clientX-dx;dx=null;S.classList.remove('drag');const base=Math.round(sl/S.clientWidth);go(Math.abs(moved)>40?base+(moved<0?1:-1):base)});
+ mark();}
 $('bSettings').onclick=()=>{sndUI();openModal('mSet')};
 $('setClose').onclick=closeModals;
+$('dSim').onclick=()=>{closeModals();openSim()};
 $('dReplay').onclick=async()=>{closeModals();await runSplash();openMenu(true)};
 $('dReset').onclick=()=>{if(!$('dReset').dataset.arm){$('dReset').dataset.arm=1;$('dReset').textContent='Tap again to erase save';setTimeout(()=>{delete $('dReset').dataset.arm;$('dReset').textContent='Start over'},2500);return}
   delete $('dReset').dataset.arm;$('dReset').textContent='Start over';SAVE=JSON.parse(JSON.stringify(DEFAULT_SAVE));MY=null;persist();toast('Save erased');openMenu(false)};
@@ -1329,7 +1549,9 @@ async function helmetClash(){
   $('cVs').innerHTML=`<span style="color:${MY.team.c1===MY.team.c2?'#fff':shade(MY.team.c1,1.6)}">${esc(tname(MY.team))}</span><i>VS</i><span style="color:${shade(OPP.team.c1,1.6)}">${esc(tname(OPP.team))}</span>`;
   c.classList.remove('go');c.classList.add('on');void c.offsetWidth;c.classList.add('go');
   sfx.whoosh(0);setTimeout(()=>sfx.whoosh(0),250);setTimeout(()=>{sfx.helmet();crowd.cheer(.7,1.6)},700);
-  await wait(2900);c.classList.remove('on','go');
+  await wait(1500);const b=$('cTap');b.classList.add('on');
+  await new Promise(r=>{const go=()=>{c.removeEventListener('click',go);r()};c.addEventListener('click',go)});
+  b.classList.remove('on');c.classList.remove('on','go');
 }
 
 /* --- in-game coin toss with a pixel quarter --- */
@@ -1407,7 +1629,7 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
     const D=H-hz,o=D*26/94,sN=W/26,Dz=11,d=this.img.data,cam=this.cam;let i=0;
     for(let y=0;y<D;y++){
       const yy=y+.5,s=sN*(yy+o)/(D+o),dz=((D+o)/(yy+o)-1)*Dz,fog=.38*(1-y/D);
-      const hashRow=(dz>15&&dz<16)||(dz>22&&dz<23)||(dz>.5&&dz<1.3),numRow=dz>=2.6&&dz<6.1,gy=Math.floor((6.1-dz)/.7);
+      const hashRow=(dz>3.75&&dz<4.35)||(dz>8.6&&dz<9.3)||(dz>.45&&dz<.95),numRow=dz>=1.35&&dz<3.35,gy=Math.floor((3.35-dz)/.4);
       for(let x=0;x<W;x++){
         const X=cam+(x-W/2+.5)/s;let r,g,b;
         if(X<-10||X>110){r=18;g=62;b=32}
@@ -1444,11 +1666,14 @@ new ResizeObserver(()=>{if(BG.on)BG.resize()}).observe($('field'));
 let S=null;
 const Y=16;
 function buildTrack(){BG.setup()}
+function fitNames(){document.querySelectorAll('#game .hb').forEach(e=>{e.style.removeProperty('font-size');e.style.justifyContent='flex-start';e.style.alignItems='flex-start';let f=parseFloat(getComputedStyle(e).fontSize);while((e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)&&f>5){f-=.5;e.style.setProperty('font-size',f+'px','important')}e.style.justifyContent='';e.style.alignItems=''})}
+try{document.fonts.ready.then(()=>{if(S)fitNames()});document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{if(S)fitNames()})}catch(e){}
+addEventListener('resize',()=>{if(S)fitNames()});
 function startGame(){
-  buildTrack();
+  buildTrack();$('crow').innerHTML='';$('edge').innerHTML='';$('pop').className='pop';
   S={half:1,plays:0,ot:null,score:{me:[0,0,0],opp:[0,0,0]},poss:null,first:null,ball:20,down:1,swaps:{me:CFG.swaps,opp:CFG.swaps},shuf:{me:CFG.shuffles,opp:CFG.shuffles},q:{me:{O:[],D:[]},opp:{O:[],D:[]}},busy:false,touches:{}};
   $('hMe').innerHTML=helm(MY.team);$('hOp').innerHTML=helm(OPP.team,true);
-  $('nMe').textContent=MY.team.name;$('nOp').textContent=OPP.team.name;
+  $('nMe').textContent=MY.team.name;$('nOp').textContent=OPP.team.name;fitNames();
   show('game');BG.start();
   aInit();crowd.start();
   hud();
@@ -1510,11 +1735,11 @@ const perPlays=()=>S.ot?CFG.otPlays:CFG.plays;
 function hud(){
   $('sMe').textContent=tot('me');$('sOp').textContent=tot('opp');
   $('clock').textContent=`${perPlays()-S.plays}:00`;
-  $('down').textContent=S.down;$('togo').textContent=100-S.ball;$('half').textContent=S.ot?'OT':S.half;
+  $('dd').textContent=S.poss?`${S.down} & ${100-S.ball}`:'';$('half').innerHTML=S.ot?'OT':`${S.half===1?'1ST':'2ND'}<small>HALF</small>`;
   $('pMe').classList.toggle('on',S.poss==='me');$('pOp').classList.toggle('on',S.poss==='opp');
   $('nShuf').textContent=S.shuf.me;$('nSwap').textContent=S.swaps.me;
-  $('side').innerHTML=S.poss==='me'?'<b>OFFENSE</b><small> &middot; your ball</small>':S.poss==='opp'?'<b>DEFENSE</b><small> &middot; stop them</small>':'';
-  lock();
+  $('side').className='side '+(S.poss==='me'?'o':S.poss==='opp'?'d':'');$('side').innerHTML=S.poss==='me'?'OFFENSE':S.poss==='opp'?'DEFENSE':'';
+  fitNames();lock();
 }
 function lock(){
   if(!S)return;
@@ -1525,7 +1750,7 @@ function lock(){
 function moveField(){
   const m=S.poss==='opp'?100-S.ball:S.ball;
   BG.target=m;
-  $('dir').innerHTML=S.poss==='opp'?`&#9664; ${OPP.team.name.toUpperCase()} DRIVING`:`YOUR DRIVE &#9654;`;
+  $('dir').innerHTML=S.poss==='opp'?`&#9664; ${OPP.team.name.toUpperCase()} DRIVING`:`${MY.team.name.toUpperCase()} DRIVING &#9654;`;
 }
 function tip(){
   const c=cur(),off=S.poss==='me';
@@ -1612,7 +1837,7 @@ async function play(){
   if(!res.td)pop(res.text,good?'good':bad?'bad':'meh');
   if(!res.td&&!res.to){if(good)crowd.cheer(Math.min(1,.25+Math.abs(res.yds)/40),1.6);else if(bad&&res.yds>=15)crowd.groan()}
   S.ball+=res.yds;moveField();
-  $('togo').textContent=100-S.ball;
+  $('dd').textContent=`${S.down} & ${100-S.ball}`;
   S.plays++;$('clock').textContent=`${perPlays()-S.plays}:00`;
   await wait(res.td?700:1250);
   document.querySelectorAll('.slot.mine .card').forEach(e=>e.classList.add('out-l'));
