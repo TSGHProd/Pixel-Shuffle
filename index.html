@@ -247,6 +247,8 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 #ezWrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ezimg{position:absolute;pointer-events:none;visibility:hidden;will-change:transform,opacity}
 .ezimg img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ezimg canvas.ezf{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}
+.ezimg img.ezmask{display:none}
 canvas#bgp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 body{font-family:Silkscreen,monospace;background:#071226}
 h2{font-size:clamp(16px,3.4vw,26px);line-height:1.3;text-shadow:3px 3px 0 #000}
@@ -428,13 +430,13 @@ svg.logo{image-rendering:pixelated;display:block;height:auto}
 .dev .sndb{width:28px;height:28px;text-decoration:none;box-shadow:none;background:none}
 .dev .sndb svg{width:18px;height:18px}
 .gl{opacity:0}
-.formed .gl{animation:glitchIn .95s steps(1) both;animation-delay:var(--d,0s)}
-@keyframes glitchIn{0%{opacity:0;clip-path:inset(0 0 100% 0)}8%{opacity:1;clip-path:inset(42% 0 44% 0);transform:translateX(-14px);filter:drop-shadow(3px 0 #ff2d6f) drop-shadow(-3px 0 #2de2ff) brightness(1.8)}16%{clip-path:inset(8% 0 76% 0);transform:translateX(10px)}24%{opacity:.35;clip-path:inset(64% 0 6% 0);transform:translateX(-6px) skewX(12deg)}32%{opacity:1;clip-path:inset(18% 0 38% 0);transform:translateX(5px)}42%{clip-path:inset(0 0 22% 0);transform:none;filter:drop-shadow(2px 0 #ff2d6f) drop-shadow(-2px 0 #2de2ff) contrast(1.4)}54%{opacity:.6;clip-path:inset(0);transform:translateX(-3px)}62%{opacity:1;transform:translateX(2px);filter:drop-shadow(1px 0 #ff2d6f) drop-shadow(-1px 0 #2de2ff)}74%{transform:none;filter:none}82%{opacity:.75}100%{opacity:1;clip-path:none;transform:none;filter:none}}
+.formed .gl{animation:glitchIn .32s steps(1) both;animation-delay:calc(var(--d,0s) / 3)}
+@keyframes glitchIn{0%{opacity:0;clip-path:inset(0 0 100% 0)}8%{opacity:1;clip-path:inset(42% 0 44% 0);transform:translateX(-5.25px);filter:drop-shadow(3.6px 0 #ff2d6f) drop-shadow(-3.6px 0 #2de2ff)}16%{clip-path:inset(8% 0 76% 0);transform:translateX(3.75px);filter:drop-shadow(3px 0 #ff2d6f) drop-shadow(-3px 0 #2de2ff)}24%{opacity:.35;clip-path:inset(64% 0 6% 0);transform:translateX(-2.25px) skewX(4.5deg)}32%{opacity:1;clip-path:inset(18% 0 38% 0);transform:translateX(1.9px)}42%{clip-path:inset(0 0 22% 0);transform:none;filter:drop-shadow(2.4px 0 #ff2d6f) drop-shadow(-2.4px 0 #2de2ff)}54%{opacity:.6;clip-path:inset(0);transform:translateX(-1.1px)}62%{opacity:1;transform:translateX(.75px);filter:drop-shadow(1.2px 0 #ff2d6f) drop-shadow(-1.2px 0 #2de2ff)}74%{transform:none;filter:none}82%{opacity:.75}100%{opacity:1;clip-path:none;transform:none;filter:none}}
 .formed .tile.off.gl{animation-name:glitchInOff}
-@keyframes glitchInOff{0%{opacity:0}8%{opacity:1;transform:translateX(-14px)}24%{opacity:.35;transform:translateX(-6px) skewX(12deg)}42%{transform:none}54%{opacity:.6}100%{opacity:1}}
+@keyframes glitchInOff{0%{opacity:0}8%{opacity:1;transform:translateX(-5.25px)}24%{opacity:.35;transform:translateX(-2.25px) skewX(4.5deg)}42%{transform:none}54%{opacity:.6}100%{opacity:1}}
 #noise{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;image-rendering:pixelated;opacity:0}
 .formed #noise{animation:noiseOut 1.6s steps(8) forwards}
-@keyframes noiseOut{0%{opacity:1}35%{opacity:.75}70%{opacity:.35}100%{opacity:0}}
+@keyframes noiseOut{0%{opacity:.66}35%{opacity:.46}70%{opacity:.19}100%{opacity:0}}
 .scan{position:absolute;inset:0;pointer-events:none;z-index:7;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
 
 /* modals */
@@ -783,6 +785,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* ===== emblem editor screen + custom team emblems ===== */
 #emb.screen{position:fixed;inset:0;padding:0!important;gap:0;z-index:40;background:#14121f}
 #emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#14121f}
+#emb .tnoise{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;image-rendering:pixelated;opacity:0}
+#emb.formed iframe{animation:glitchIn .32s steps(1) both}
+#emb.formed .tnoise{animation:noiseOut 1.6s steps(8) forwards}
 #uTeam{cursor:pointer;flex:1 1 auto;min-width:0}
 #uTeam:hover,#uTeam:focus-visible{filter:brightness(1.18);outline:none}
 #uTeam span{max-width:none}
@@ -791,6 +796,93 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #tLogos button.mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;line-height:1.2;color:var(--gold);text-align:center}
 #tLogos button.mk b{font-size:20px;line-height:1}
 .tlhint{font-size:11px;color:var(--mut);margin:4px 0 0}
+
+/* ===== team editor / helmet fitting / emblem library menus ===== */
+.card .lg svg[data-emb]{transform:scale(1.15)}
+#game .ltab svg[data-emb]{transform:scale(1.1)}
+.tmenu{position:fixed;inset:0;background:#1b0f2e;display:none;overflow:hidden;padding:0!important;z-index:1}
+.tmenu.on{display:block}
+.tmenu,.tmenu *{font-family:var(--f-menu)}
+.tmenu .tbg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;filter:brightness(.5) saturate(.85)}
+.tmenu .tnoise{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;image-rendering:pixelated;opacity:0}
+.tmenu.formed .tnoise{animation:noiseOut 1.6s steps(8) forwards}
+.twrap{position:absolute;inset:0;display:grid;grid-template-rows:11vh minmax(0,1fr);gap:2.2vh;padding:max(2.2vh,8px) max(2vw,var(--sar,0px),10px) max(3vh,var(--sab,0px),10px) max(2vw,var(--sal,0px),10px)}
+.ttop{display:flex;gap:1vw;align-items:stretch;min-height:0}
+.tmenu .tb{display:flex;align-items:center;justify-content:center;gap:.5em;padding:0 1.5vw;color:#fff;cursor:pointer;font-size:clamp(10px,1.45vw,16px);white-space:nowrap;border:0}
+.tmenu .tb:hover,.tmenu .tb:focus-visible{filter:brightness(1.2);outline:none}
+.tmenu .tb.gold{background:linear-gradient(#ffd34d,#d99a00);color:#1b1300}
+.tmenu .tb.blue{background:linear-gradient(#4aa8ff,#1a66c9)}
+.tmenu .tb.red{background:linear-gradient(#f05a50,#b8231b)}
+.tmenu .tb:disabled{opacity:.45;cursor:default;filter:none}
+.tttl{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,2.6vw,28px);color:#fff;text-shadow:3px 3px 0 #000;letter-spacing:1px;min-width:0;white-space:nowrap}
+/* team editor */
+.tmbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2vw;min-height:0}
+.tmleft{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);gap:2.4vh;min-height:0}
+.tmname{display:flex;flex-direction:column;gap:.8vh;padding:1.6vh 1.6vw;cursor:text}
+.tmname small,.tmshow small{font-size:clamp(8px,1vw,11px);color:var(--mut);letter-spacing:1px}
+.tmname input{width:100%;background:#05090e;border:0;box-shadow:inset 0 0 0 2px var(--gold);color:#fff;font-size:clamp(14px,2.4vw,26px);padding:.35em .5em;border-radius:0}
+.tmname input:focus{outline:none;box-shadow:inset 0 0 0 3px #fff}
+.tnav{display:flex;align-items:center;gap:1.6vw;padding:0 2vw;cursor:pointer;color:#fff;text-align:left;border:0;min-height:0}
+.tnav:hover,.tnav:focus-visible{filter:brightness(1.2);outline:none}
+.tnav i{font-style:normal;font-size:clamp(20px,4vw,40px);line-height:1}
+.tnav span{flex:1;display:flex;flex-direction:column;gap:.7vh;min-width:0}
+.tnav b{font-size:clamp(13px,2.2vw,24px)}
+.tnav small{font-size:clamp(8px,1.05vw,12px);color:var(--mut)}
+.tnav::after{content:'\25B6';color:var(--gold);font-size:clamp(12px,1.8vw,20px)}
+.tmshow{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;padding:2vh 2vw 1.6vh;cursor:pointer;border:0;color:#fff;min-height:0}
+.tmshow:hover,.tmshow:focus-visible{filter:brightness(1.12);outline:none}
+#tmHelm{width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#tmHelm svg{height:100%;width:100%;max-height:100%}
+#tmEmb{position:absolute;right:1.6vw;top:2vh;width:14vh;height:14vh;padding:.6vh;background:#05090e;box-shadow:0 0 0 3px #000}
+#tmEmb svg{width:100%;height:100%;display:block}
+.tmshow small{color:var(--gold)}
+/* helmet fitting */
+.hfbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2vw;min-height:0}
+.hfprev{display:flex;align-items:center;justify-content:center;padding:2vh;min-height:0}
+.hfprev svg{width:100%;height:100%}
+.hfctl{overflow:auto;padding:1.4vh 1.4vw;min-height:0;-webkit-overflow-scrolling:touch}
+.hfctl h3{font-size:clamp(9px,1.1vw,12px);color:var(--gold);margin:1vh 0 .8vh;letter-spacing:1px;font-weight:400}
+.hfctl h3:first-child{margin-top:0}
+.hfopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8vw}
+.hfopts button{display:flex;flex-direction:column;align-items:center;gap:.4vh;padding:.6vh .4vw;background:#05090e;box-shadow:inset 0 0 0 2px #2a3a50;color:#fff;border:0;cursor:pointer;font-size:clamp(8px,1vw,11px)}
+.hfopts button.sel{box-shadow:inset 0 0 0 3px var(--gold);background:#1a2638}
+.hfopts svg{width:100%;height:auto;aspect-ratio:42/32;display:block}
+.hfsw{display:flex;flex-wrap:wrap;gap:.7vw}
+.hfsw button{width:clamp(22px,3.4vw,34px);aspect-ratio:1;border:0;box-shadow:0 0 0 2px #000;cursor:pointer}
+.hfsw button.sel{box-shadow:0 0 0 2px #000,0 0 0 5px #fff}
+/* emblem library */
+.elbody{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.6vh;min-height:0}
+#elAct{display:flex;flex-wrap:wrap;gap:.8vw;align-items:center;padding:1vh 1vw;min-height:7.5vh}
+#elAct .tb{min-height:5.6vh;padding:0 1.1vw;font-size:clamp(9px,1.2vw,13px)}
+#elAct .elname{color:#fff;font-size:clamp(10px,1.4vw,15px);margin-right:.6vw;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#elAct .elhint{color:var(--mut);font-size:clamp(9px,1.15vw,12px)}
+#elGrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;padding:4px 4px 10px;-webkit-overflow-scrolling:touch}
+.eltile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;background:linear-gradient(#22324a,#121c2b);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 0 0 3px #000;color:#fff;border:0;cursor:pointer;min-width:0}
+.eltile.sel{box-shadow:0 0 0 3px #000,0 0 0 6px var(--gold);background:#1a2638}
+.eltile img{width:128px;height:128px;image-rendering:pixelated;background:repeating-conic-gradient(#2b2939 0 25%,#373449 0 50%) 0 0/16px 16px;box-shadow:0 0 0 2px #000;display:block}
+.eltile b{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.elbdg{position:absolute;top:6px;left:6px;font-size:9px;padding:2px 5px;background:var(--gold);color:#1b1300;z-index:1}
+.elfoot{display:flex;gap:1vw;align-items:stretch;height:7vh;min-height:30px}
+.elfoot .tb{font-size:clamp(9px,1.2vw,13px)}
+.elfoot span{display:flex;align-items:center;color:var(--mut);font-size:clamp(9px,1.1vw,12px);margin-left:auto}
+.elempty{color:var(--mut);font-size:14px}
+/* full-screen viewer */
+#viewer{position:fixed;inset:0;z-index:60;background:rgba(3,6,12,.95);display:none;flex-direction:column;cursor:pointer;font-family:var(--f-menu)}
+#viewer.on{display:flex;animation:mIn .2s steps(3)}
+.vtrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0;-webkit-overflow-scrolling:touch}
+.vtrack::-webkit-scrollbar{display:none}
+.vslide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;min-width:0}
+.vart{height:66vh;width:min(88vw,88vh);display:flex;align-items:center;justify-content:center}
+.vart svg{width:100%;height:100%}
+.vart.sq{width:66vh}
+.vslide b{color:#fff;font-size:clamp(12px,2vw,20px);font-family:var(--f-menu);text-shadow:2px 2px 0 #000}
+.vdots{display:flex;gap:10px;justify-content:center;padding-bottom:1vh}
+.vdots i{width:12px;height:12px;background:#2a3a50;box-shadow:0 0 0 2px #000}
+.vdots i.on{background:var(--gold)}
+.vhint{color:var(--mut);font-size:11px;text-align:center;padding:0 0 max(2vh,var(--sab,0px));font-family:var(--f-menu)}
+#mGen textarea{width:100%;min-height:9em;background:#05090e;color:#e9f1f8;border:0;box-shadow:inset 0 0 0 2px #2a3a50;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;word-break:break-all;resize:vertical}
+#mGen input.gtxt{width:100%;background:#05090e;color:#fff;border:0;box-shadow:inset 0 0 0 2px var(--gold);font-size:18px;padding:10px}
+#mGen .gmsg{min-height:1.3em;color:#9ff0b4;font-size:13px;margin:8px 0 0}#mGen .gmsg.bad{color:#ff8b8f}
 </style>
 </head>
 <body>
@@ -815,7 +907,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <div class="mwrap">
     <div class="topbar">
       <div class="pnl lvl gl" style="--d:.15s"><div><small>LEVEL</small><b id="uLvl">1</b></div><div class="xpb"><em id="uXp">0/120</em><i id="uXpBar" style="--p:0%"></i></div></div>
-      <div class="pnl tlogo gl" style="--d:.25s" id="uTeam" role="button" tabindex="0" aria-label="Edit your team logo"></div>
+      <div class="pnl tlogo gl" style="--d:.25s" id="uTeam" role="button" tabindex="0" aria-label="Open the team editor"></div>
       <div class="spacer"></div>
       <div class="pnl cur gl" style="--d:.35s" title="Cash" aria-label="Cash"><span id="icCash"></span><b id="uCash">0</b></div>
       <div class="pnl cur gl" style="--d:.42s" title="Contracts" aria-label="Contracts"><span id="icCon"></span><b id="uCon">0</b></div>
@@ -902,6 +994,63 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </section>
 
 </div>
+<section id="team" class="screen tmenu" aria-label="Team editor">
+  <canvas class="tbg gl" style="--d:0s"></canvas>
+  <div class="twrap">
+    <div class="ttop">
+      <button class="pnl tb gl" style="--d:.1s" id="tmBack">&#9664; Back</button>
+      <div class="tttl gl" style="--d:.18s">TEAM EDITOR</div>
+    </div>
+    <div class="tmbody">
+      <div class="tmleft">
+        <label class="pnl tmname gl" style="--d:.24s"><small>TEAM NAME &middot; TAP TO EDIT</small><input id="tmName" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Team name"></label>
+        <button class="pnl tnav gl" style="--d:.32s" id="tmHelmBtn"><i>&#9937;</i><span><b>HELMET FITTING</b><small>Helmet, face mask and colors</small></span></button>
+        <button class="pnl tnav gl" style="--d:.4s" id="tmLibBtn"><i>&#9733;</i><span><b>EMBLEM LIBRARY</b><small>Pick, create and edit emblems</small></span></button>
+      </div>
+      <button class="pnl tmshow gl" style="--d:.28s" id="tmShow" aria-label="View your helmet and emblem"><div id="tmHelm"></div><div id="tmEmb"></div><small>TAP TO VIEW</small></button>
+    </div>
+  </div>
+  <canvas class="tnoise"></canvas>
+</section>
+<section id="hfit" class="screen tmenu" aria-label="Helmet fitting">
+  <canvas class="tbg gl" style="--d:0s"></canvas>
+  <div class="twrap">
+    <div class="ttop">
+      <button class="pnl tb gl" style="--d:.1s" id="hfBack">&#9664; Back</button>
+      <button class="pnl tb gl" style="--d:.14s" id="hfHome">&#8962; Home</button>
+      <div class="tttl gl" style="--d:.18s">HELMET FITTING</div>
+    </div>
+    <div class="hfbody">
+      <div class="pnl hfprev gl" style="--d:.24s" id="hfPrev"></div>
+      <div class="pnl hfctl gl" style="--d:.32s">
+        <h3>HELMET STYLE</h3><div class="hfopts" id="hfType"></div>
+        <h3>HELMET COLOR</h3><div class="hfsw" id="hfCol"></div>
+        <h3>FACE MASK</h3><div class="hfopts" id="hfMask"></div>
+        <h3>MASK COLOR</h3><div class="hfsw" id="hfMCol"></div>
+      </div>
+    </div>
+  </div>
+  <canvas class="tnoise"></canvas>
+</section>
+<section id="elib" class="screen tmenu" aria-label="Emblem library">
+  <canvas class="tbg gl" style="--d:0s"></canvas>
+  <div class="twrap">
+    <div class="ttop">
+      <button class="pnl tb gl" style="--d:.1s" id="elBack">&#9664; Back</button>
+      <button class="pnl tb gl" style="--d:.14s" id="elHome">&#8962; Home</button>
+      <div class="tttl gl" style="--d:.18s">EMBLEM LIBRARY</div>
+      <button class="pnl tb gold gl" style="--d:.22s" id="elNew">+ New emblem</button>
+    </div>
+    <div class="elbody">
+      <div class="pnl gl" style="--d:.26s" id="elAct"></div>
+      <div id="elGrid" class="gl" style="--d:.32s"></div>
+      <div class="elfoot gl" style="--d:.38s"><button class="pnl tb" id="elExp">Export all</button><button class="pnl tb" id="elImp">Import codes</button><span id="elCount"></span></div>
+    </div>
+  </div>
+  <canvas class="tnoise"></canvas>
+</section>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Viewer"></div>
+<div class="modal" id="mGen" role="dialog" aria-modal="true" aria-labelledby="gT"><div class="box"><h2 id="gT"></h2><div id="gB"></div></div></div>
 <section id="emb" class="screen" aria-label="Emblem editor"></section>
 <template id="tplEmblem">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1188,6 +1337,9 @@ html.phone .mstep{display:inline-flex;align-items:center;justify-content:center;
 html.phone .mrail .btn{font-size:21px;display:inline-flex;align-items:center;justify-content:center}
 html.phone #toast{top:max(8px,var(--sat));bottom:auto;font-size:13px;padding:6px 12px;transform:translateX(-50%) translateY(-250%)}
 html.phone #toast.show{transform:translateX(-50%) translateY(0)}
+/* Pixel Shuffle: the empty toast stays invisible (it used to slide across the screen on load) */
+#toast{opacity:0;visibility:hidden;transition:transform .2s,opacity .2s,visibility 0s .2s}
+#toast.show{opacity:1;visibility:visible;transition:transform .2s,opacity .2s}
 html.phone .num{font-size:15px;padding:3px 5px;caret-color:transparent}
 html.phone #tfUI h3{display:none}
 html.phone .props h3,html.phone #grpUI h3,html.phone #styleBox h3{margin:6px 0 5px;font-size:9px}
@@ -1248,11 +1400,12 @@ html.phone .shrow{gap:10px}
       <div class="nph"><span class="lab">MENU</span><button class="btn" id="mmX">Close</button></div>
       <div class="mlist">
         <div class="mnote" id="mmName" style="padding:0 2px"></div>
-        <button class="btn" id="mmLib" style="background:#7b4bd6">Emblem library…</button>
+        <button class="btn" id="mmLib" style="background:#7b4bd6">Quick View Emblems…</button>
         <button class="btn" id="mmSave">Save to library</button>
         <button class="btn yel" id="mmTeam">★ Use as team logo</button>
         <button class="btn" id="mmPng">Save PNG…</button>
         <button class="btn" id="mmHelp">Controls help</button>
+        <button class="btn" id="mmHome">⌂ Home</button>
         <button class="btn red" id="mmClear">Clear all</button>
       </div>
       <div class="mnote">Emblem codes start with PSE1- and work on phone and desktop.</div>
@@ -1327,7 +1480,7 @@ function outline(pts,top,rot,col){ctx.save();ctx.lineWidth=2;
 function draw(){if(!last)return;
   ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,VIEW,VIEW);
   if(st.bg==null)ctx.drawImage(chkr,0,0);
-  octx.putImageData(new ImageData(last.data,RES,RES),0,0);ctx.drawImage(off,0,0,VIEW,VIEW);
+  octx.putImageData(new ImageData(last.data,RES,RES),0,0);ctx.drawImage(scratch(last.data),0,0,VIEW,VIEW);
   if(grid){ctx.lineWidth=1;for(let i=1;i<RES;i++){ctx.strokeStyle=i===32?'#ffffff66':i%8===0?'#ffffff2e':'#ffffff0d';ctx.beginPath();ctx.moveTo(i*PX+.5,0);ctx.lineTo(i*PX+.5,VIEW);ctx.moveTo(0,i*PX+.5);ctx.lineTo(VIEW,i*PX+.5);ctx.stroke()}}
   if(grp()){ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='#f5c518aa';ctx.lineWidth=1.5;for(const L of chk()){const b=boxPts(L).corners;ctx.beginPath();b.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke()}ctx.restore();
     const g=groupBox();outline(g.corners,g.top,g.rot,'#f5c518');return}
@@ -1338,7 +1491,9 @@ function draw(){if(!last)return;
 function previews(){const img=new ImageData(last.data,RES,RES);
   for(const id of['p1','p2','p3']){const c=$(id),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);
     if(c.width===RES)x.putImageData(img,0,0);else x.drawImage(off,0,0,c.width,c.height)}}
-function thumb(canvas,L){const R=canvas.width,x=canvas.getContext('2d'),r=E.renderEmblem({bg:null,layers:[L]});octx.putImageData(new ImageData(r.data,RES,RES),0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,R,R);x.drawImage(off,0,0,R,R)}
+/* own scratch canvas per thumbnail: iPhone Safari can draw a shared canvas late, after it was overwritten (layers vanished / wrong tiles) */
+function scratch(data){const c=document.createElement('canvas');c.width=c.height=RES;c.getContext('2d').putImageData(new ImageData(data,RES,RES),0,0);return c}
+function thumb(canvas,L){const R=canvas.width,x=canvas.getContext('2d'),r=E.renderEmblem({bg:null,layers:[L]});x.imageSmoothingEnabled=false;x.clearRect(0,0,R,R);x.drawImage(scratch(r.data),0,0,R,R)}
 function shapeThumb(canvas,s){const R=canvas.width,m=new Uint8Array(R*R),x=canvas.getContext('2d'),d=x.createImageData(R,R);
   E.rasterShape(SHAPES[s].f,R/2,R/2,R/2-1,R/2-1,0,false,false,R,m);
   for(let i=0;i<R*R;i++)if(m[i]){d.data[i*4]=236;d.data[i*4+1]=235;d.data[i*4+2]=245;d.data[i*4+3]=255}x.putImageData(d,0,0)}
@@ -1507,7 +1662,6 @@ cv.addEventListener('pointerdown',e=>{
   if(pts.size===2){startGesture();return}if(pts.size>2)return;
   const hr=(e.pointerType==='mouse'?16:26)*k,ep=[p[0]/PX,p[1]/PX];drag=null;gest=null;
   if(e.shiftKey){const h=hitAt(p);if(h>=0){if(!chk().length&&selL()&&sel!==h)selL()._k=true;st.layers[h]._k=!st.layers[h]._k;sel=h;target='layer';refresh()}return}
-  if(e.pointerType!=='mouse'||inSim()){lpAt=p;clearTimeout(lp);lp=setTimeout(longPress,520)}
   if(grp()){const g=groupBox();
     if(dist(p,g.rot)<hr)drag={t:'grot',sn:snap(),c:g.c,a0:Math.atan2(ep[1]-g.c[1],ep[0]-g.c[0])};
     else if(g.corners.some(c=>dist(p,c)<hr))drag={t:'gscale',sn:snap(),c:g.c,d0:Math.max(.5,Math.hypot(ep[0]-g.c[0],ep[1]-g.c[1]))};
@@ -1597,7 +1751,7 @@ $('bAdd').onclick=()=>openPicker('add');$('bShape').onclick=()=>{if(ed())openPic
 function closeAll(){$('picker').classList.remove('open');$('dlg').classList.remove('open')}
 for(const m of['picker','dlg'])$(m).addEventListener('click',e=>{if(e.target.id===m)closeAll()});
 $('pkClose').onclick=$('dClose').onclick=closeAll;
-function openDlg(title,html){$('dTitle').textContent=title;$('dBody').innerHTML=html;$('dlg').classList.add('open')}
+function openDlg(title,html){$('dClose').style.display='';$('dTitle').textContent=title;$('dBody').innerHTML=html;$('dlg').classList.add('open')}
 $('bExport').onclick=()=>{
   const code=E.encode(st);
   openDlg('EXPORT CODE',`<p>${st.layers.length} layer${st.layers.length===1?'':'s'} · ${code.length} characters. Save this code anywhere; paste it into Import code to rebuild the emblem exactly.</p>
@@ -1677,7 +1831,7 @@ $('mmClear').onclick=()=>{if(!clrArm){clrArm=1;$('mmClear').textContent='Tap aga
 $('mmHelp').onclick=()=>{closeMenu();openDlg('CONTROLS',`<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px">
   <b>Tap shape</b><span>select it (locked layers are skipped)</span><b>Drag</b><span>move · corner squares resize · green knob rotates</span>
   <b>Pinch</b><span>scale the layer, or the whole group</span><b>Twist</b><span>rotate with two fingers</span>
-  <b>Long-press</b><span>check / uncheck a shape for group edits</span><b>Value boxes</b><span>tap to type on the number pad</span>
+  <b>Check boxes</b><span>tick layers in the Layers tab for group edits</span><b>Value boxes</b><span>tap to type on the number pad</span>
   <b>− / +</b><span>nudge; hold to repeat</span><b>Layers tab</b><span>⠿ drag to reorder · lock box · check box</span>
   <b>⇪ / ⇩</b><span>export / import emblem codes</span></div>`)};
 // number pad
@@ -1732,8 +1886,8 @@ function loadItem(it){let s;try{s=E.decode(it.code)}catch(e){return libMsg(e.mes
 function newEmblem(){st={bg:null,layers:[]};sel=-1;lib.cur=null;libSave();render();commit();closeAll();toast('New blank emblem — Save to add it to the library')}
 function guard(next,label){if(!isDirty())return next();libView='confirm';libArg={next,label};libRender()}
 function libMsg(t,bad){const m=$('libMsg');if(m){m.textContent=t;m.classList.toggle('bad',!!bad)}}
-function thumbCode(cv2,code){try{const r=E.renderEmblem(E.decode(code)),x=cv2.getContext('2d');octx.putImageData(new ImageData(r.data,RES,RES),0,0);cv2.width=cv2.height=64;
-  const c2=cv2.getContext('2d');for(let i=0;i<8;i++)for(let j=0;j<8;j++){c2.fillStyle=(i+j)%2?'#2b2939':'#373449';c2.fillRect(i*8,j*8,8,8)}c2.drawImage(off,0,0)}catch(_){}}
+function thumbCode(cv2,code){try{const r=E.renderEmblem(E.decode(code)),sc=scratch(r.data);cv2.width=cv2.height=64;
+  const c2=cv2.getContext('2d');for(let i=0;i<8;i++)for(let j=0;j<8;j++){c2.fillStyle=(i+j)%2?'#2b2939':'#373449';c2.fillRect(i*8,j*8,8,8)}c2.drawImage(sc,0,0)}catch(_){}}
 function libRender(){
   const it=curItem(),d=isDirty(),B=(a,t,c='',x='')=>`<button class="btn ${c}" data-a="${a}"${x}>${t}</button>`;let h='';
   if(libView==='grid'){
@@ -1764,14 +1918,14 @@ function libRender(){
     h+=`<p>Paste one or more emblem codes, one per line. “Name | PSE1-…” lines keep their names. Each valid code is added as a new library entry.</p>
       <textarea id="libTa" rows="7" placeholder="Thunder Bulls | PSE1-…"></textarea><div class="libfoot" style="margin-top:8px">${B('impgo','Add to library','blu')}${B('back','Back')}</div><p class="libmsg" id="libMsg"></p>`;
   }
-  $('dTitle').textContent='EMBLEM LIBRARY';$('dBody').innerHTML=h;$('dlg').classList.add('open');
+  $('dTitle').textContent='QUICK VIEW EMBLEMS';$('dBody').innerHTML=h;$('dlg').classList.add('open');$('dClose').style.display=libView==='grid'?'':'none';
   $('dBody').querySelectorAll('.tile').forEach(t=>thumbCode(t.querySelector('canvas'),itemById(t.dataset.id).code));
   const inp=$('libIn');if(inp){inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter')$('dBody').querySelector('[data-a=nameok]').click()}}
 }
 function openLib(){libView='grid';delArm=0;if(!itemById(libSel))libSel=lib.cur;closeNp();closeMenu();libRender()}
 $('dBody').addEventListener('click',async e=>{
   const tile=e.target.closest('.tile');if(tile){libSel=tile.dataset.id;delArm=0;return libRender()}
-  const b=e.target.closest('[data-a]');if(!b||!$('dTitle').textContent.startsWith('EMBLEM LIBRARY'))return;const a=b.dataset.a,s=itemById(libSel);
+  const b=e.target.closest('[data-a]');if(!b||!$('dTitle').textContent.startsWith('QUICK VIEW'))return;const a=b.dataset.a,s=itemById(libSel);
   if(a==='back'){libView='grid';return libRender()}
   if(a==='save'){if(curItem()){saveCurrent();return libRender()}libView='name';libArg=nextName();return libRender()}
   if(a==='saveas'){libView='name';libArg=(curItem()?curItem().name+' copy':nextName()).slice(0,28);return libRender()}
@@ -1801,7 +1955,10 @@ $('bSave').onclick=()=>{if(curItem())saveCurrent();else{openLib();libView='name'
 $('mmSave').onclick=()=>{closeMenu();$('bSave').click()};
 /* Pixel Shuffle: make the emblem on the canvas the team logo, and go back to the game */
 $('mmTeam').onclick=()=>{closeMenu();const it=curItem()?saveCurrent():saveAsNew(nextName('Team logo'));lib.team=it.id;libSave();libSync();toast(`“${it.name}” is now your team logo`)};
-$('mBack').onclick=()=>{closeNp();closeMenu();const it=curItem();if(it&&lib.team===it.id&&isDirty())saveCurrent();try{parent.PS_closeEmblemEditor()}catch(_){history.back()}};
+function ask(title,msg,yes){openDlg(title,`<p>${esc(msg)}</p><div class="libfoot"><button class="btn grn" id="askY">Yes</button><button class="btn" id="askN">No</button></div>`);$('dClose').style.display='none';$('askY').onclick=()=>{closeAll();yes()};$('askN').onclick=closeAll;$('askY').focus()}
+function leave(dest){closeNp();closeMenu();const it=curItem();if(it&&lib.team===it.id&&isDirty())saveCurrent();try{parent.PS_closeEmblemEditor(dest)}catch(_){}}
+$('mBack').onclick=()=>{closeNp();closeMenu();let q='Return to Emblem Library?';try{q=parent.PS_editorBackLabel()||q}catch(_){}ask('BACK',q,()=>leave('library'))};
+$('mmHome').onclick=()=>{closeMenu();ask('HOME','Return Home?',()=>leave('home'))};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('bSave').click()}});
 
 // ---------- start: saved emblem, else sample ----------
@@ -2242,9 +2399,15 @@ function aInit(){
   const c=SND.ctx=new AC();
   SND.master=c.createGain();SND.master.gain.value=SND.on?SND.vol:0;SND.master.connect(c.destination);
   const len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;SND.noise=b;
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;SND.noise=b;vhsLoad();
 }
 const T=()=>SND.ctx.currentTime;
+/* recorded VHS sounds (sfx/*.mp3), decoded once into Web Audio so the sound switch still mutes them */
+const VHS_SRC={intro:'sfx/vhs_intro.mp3',in:'sfx/vhs_in.mp3',out:'sfx/vhs_out.mp3'},VHSB={};
+function vhsLoad(){if(!SND.ctx||vhsLoad.done)return;vhsLoad.done=1;
+  for(const[k,u]of Object.entries(VHS_SRC))fetch(u).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>SND.ctx.decodeAudioData(a,ok,no))).then(b=>{VHSB[k]=b}).catch(()=>{})}
+function vhsPlay(k){if(!SND.ctx)return;vhsLoad();const b=VHSB[k];if(!b){sfx.vhs&&sfx.vhs();return}
+  const s=SND.ctx.createBufferSource(),g=SND.ctx.createGain();g.gain.value=.9;s.buffer=b;s.connect(g).connect(SND.master);s.start()}
 function env(g,t,a,peak,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
 function tone(f,type,dur,vol,delay,f2,a){
   if(!SND.ctx)return;const c=SND.ctx,t=T()+(delay||0),o=c.createOscillator(),g=c.createGain();
@@ -2333,6 +2496,17 @@ sfx.press=function(scale){const s=scale||1;
   noise(.45,.9,'lowpass',380,90,0,.7);noise(.9,.22,'bandpass',1150,null,0,14);
   noise(1.2,.12,'highpass',3500,null,.28,.6,.25);
 };
+/* VHS tape insert: cassette slides in, deck clunks and latches, motor spins up with tape hiss */
+sfx.vhs=function(){if(!SND.ctx)return;const c=SND.ctx,t0=T();
+  const lp=(type,f,f2,dur,vol,delay,cut)=>{const t=t0+delay,o=c.createOscillator(),fl=c.createBiquadFilter(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.type='lowpass';fl.frequency.value=cut;env(g,t,.02,vol,dur);o.connect(fl).connect(g).connect(SND.master);o.start(t);o.stop(t+dur+.05)};
+  noise(.22,.2,'bandpass',1400,520,0,1.4,.03);                 /* cassette sliding into the slot */
+  tone(95,'sine',.16,.32,.2,42,.004);noise(.035,.2,'highpass',2200,null,.2,1,.002);   /* clunk */
+  noise(.03,.14,'highpass',3200,null,.29,1,.002);tone(240,'square',.03,.05,.29);      /* latch click */
+  lp('sawtooth',55,105,.75,.13,.33,520);                       /* motor spinning up */
+  tone(820,'sine',.7,.02,.36,1180,.12);                       /* head drum whine */
+  noise(.8,.06,'highpass',4200,null,.34,.7,.12);               /* tape hiss */
+  tone(150,'sine',.09,.14,1.0,70,.004);noise(.03,.1,'highpass',2600,null,1.0,1,.002); /* tape threads, play */
+};
 sfx.glitch=function(){for(let i=0;i<6;i++){tone(ri(80,1400),pick(['square','sawtooth']),.04,.06,i*.05);noise(.03,.12,'bandpass',ri(400,5000),null,i*.05,3)}};
 sfx.deny=function(){tone(140,'square',.12,.07);tone(110,'square',.14,.07,.08)};
 sfx.flipc=function(){tone(2600,'triangle',.03,.05)};
@@ -2389,7 +2563,7 @@ TEAMS.forEach((t,i)=>{t.icon=t.id;t.helm={type:i%4,color:t.c1,mask:(i*3+1)%4,mas
 
 /* --- 2D side-profile pixel helmet --- */
 const HTYPES=['Classic','Speed','Retro','Aero'],MTYPES=['2-Bar','3-Bar','Cage','Visor'];
-function helmetSVG(t,faceLeft){
+function helmetSVG(t,faceLeft,noLogo){
   const h=t.helm||{type:0,color:t.c1,mask:1,maskColor:'#aab1ba'},W=40,H=30,g=[];
   const C=h.color,L=shade(C,1.35),D=shade(C,.62),strp=t.c2;
   const inShell=(x,y)=>{const px=x+.5,py=y+.5;
@@ -2418,7 +2592,8 @@ function helmetSVG(t,faceLeft){
   keys.forEach(k=>{const [x,y]=k.split(',').map(Number);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!has(x+dx,y+dy))ol.push([x+dx,y+dy])})});
   let r='';ol.forEach(([x,y])=>{if(x>=0&&y>=0&&x<W&&y<H&&!has(x,y))r+=`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="#07090c"/>`});
   keys.forEach(k=>{const [x,y]=k.split(',');r+=`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${P[k]}"/>`});
-  const lg=logo(t).replace('<svg class="logo"','<svg class="logo" x="'+(faceLeft?40-8-11:8)+'" y="8" width="11" height="11"');
+  const lt=noLogo?'':logo(t),ls=lt.includes('data-emb')?12.65:11,lx=(faceLeft?40-8-11:8)+(11-ls)/2,ly=8+(11-ls)/2;/* emblems sit 15% bigger on helmets */
+  const lg=lt.replace('<svg class="logo"','<svg class="logo" x="'+lx+'" y="'+ly+'" width="'+ls+'" height="'+ls+'"');
   return `<svg viewBox="-1 -1 42 32" shape-rendering="crispEdges" aria-label="${(t.name||'').replace(/"/g,'')} helmet"><g ${faceLeft?'transform="translate(40 0) scale(-1 1)"':''}>${r}</g>${lg}</svg>`;
 }
 
@@ -2556,16 +2731,16 @@ function drawMenuBG(){
   const post=x=>{const y=hz+16;c.fillStyle='#ffd400';c.fillRect(x,y,1,14);c.fillRect(x-8,y,17,1);c.fillRect(x-8,y-16,1,16);c.fillRect(x+8,y-16,1,16);c.fillStyle='#b08a00';c.fillRect(x+1,y+1,1,13)};
   post(18);post(302);
 }
-function glitchNoise(){
-  const cv=$('noise'),W=200,H=120;cv.width=W;cv.height=H;const c=cv.getContext('2d');let f=0;
+function glitchNoise(el){
+  const cv=el||$('noise'),W=200,H=120;cv.width=W;cv.height=H;const c=cv.getContext('2d');let f=0;
   const tick=()=>{f++;const img=c.createImageData(W,H),d=img.data;const tear=ri(0,H),th=ri(4,18);
-    for(let y=0;y<H;y++){const bar=(y+f*3)%40<4,off=y>tear&&y<tear+th;for(let x=0;x<W;x++){const i=(y*W+x)*4,v=Math.random()*255*(bar?1:.75);d[i]=v*(Math.random()<.08?1.6:.9);d[i+1]=v;d[i+2]=v*(off?1.7:1.1);d[i+3]=bar?200:150}}
+    for(let y=0;y<H;y++){const bar=(y+f*3)%40<4,off=y>tear&&y<tear+th;for(let x=0;x<W;x++){const i=(y*W+x)*4,v=Math.random()*180*(bar?.9:.6);d[i]=v*(Math.random()<.05?1.25:.92);d[i+1]=v;d[i+2]=v*(off?1.3:1.06);d[i+3]=bar?132:84}}
     c.putImageData(img,0,0);if(f<26)setTimeout(tick,60)};tick();
 }
 function openMenu(fresh){
   show('menu');fillMenu();drawMenuBG();sndUI();
   const m=$('menu');m.classList.remove('formed');void m.offsetWidth;m.classList.add('formed');glitchNoise();
-  sfx.glitch();setTimeout(()=>sfx.glitch(),450);setTimeout(()=>sfx.glitch(),950);
+  vhsPlay(fresh?'intro':'out');
   if(!SAVE.booted)setTimeout(()=>openModal('mFirst'),fresh?2000:700);
 }
 $('icCash').innerHTML=IC.cash;$('icCon').innerHTML=IC.contract;$('icTix').innerHTML=IC.ticket;$('icImp').innerHTML=IC.imp;$('icExp').innerHTML=IC.exp;
@@ -2638,28 +2813,127 @@ $('tGo').onclick=()=>{
 
 
 /* ===== emblem editor screen ===== */
-let EMB_FROM='menu';
+let EMB_FROM='library';
 function safePx(){const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding-left:var(--sal,0px);padding-right:var(--sar,0px);padding-bottom:var(--sab,0px)';document.body.appendChild(p);const c=getComputedStyle(p),r=[c.paddingLeft,c.paddingRight,c.paddingBottom];p.remove();return r}
-function openEmblemEditor(from){
-  EMB_FROM=from||'menu';closeModals();
-  const l=libEnsure(),want=EMB_FROM==='creator'?TC.emb:MYEMB;
-  /* open on the team emblem, unless the editor still holds unsaved work */
-  try{const raw=localStorage.getItem('pixelShuffleEmblem');let clean=true;
-    if(raw){const st=JSON.parse(raw),cur=l.items.find(i=>i.id===l.cur),code=EmblemCore.encode({bg:st.bg==null?null:st.bg,layers:st.layers||[]});clean=cur?cur.code===code:!(st.layers&&st.layers.length)}
-    if(want&&clean){let it=l.items.find(i=>i.code===want);if(!it){it={id:embUid(),name:'Team logo',code:want,t:Date.now()};l.items.unshift(it)}l.cur=it.id;libPut(l);localStorage.setItem('pixelShuffleEmblem',JSON.stringify(EmblemCore.decode(want)))}
-  }catch(e){}
+function edSession(){try{return JSON.parse(localStorage.getItem('pixelShuffleEmblem'))}catch(e){return null}}
+function edDirty(){const l=libGet(),st=edSession();if(!st)return false;try{const cur=l&&l.items.find(i=>i.id===l.cur),code=EmblemCore.encode({bg:st.bg==null?null:st.bg,layers:st.layers||[]});return cur?cur.code!==code:!!((st.layers&&st.layers.length)||st.bg!=null)}catch(e){return false}}
+/* itemId: open that library emblem · null: new blank emblem · undefined: carry on with the editor's last session */
+function startEditor(from,itemId){
+  EMB_FROM=from;closeModals();const l=libEnsure();
+  try{if(itemId===null){l.cur=null;libPut(l);localStorage.setItem('pixelShuffleEmblem',JSON.stringify({bg:null,layers:[]}))}
+    else if(itemId){const it=l.items.find(i=>i.id===itemId);if(it){l.cur=it.id;libPut(l);localStorage.setItem('pixelShuffleEmblem',JSON.stringify(EmblemCore.decode(it.code)))}}}catch(e){}
   const [sl,sr,sb]=safePx(),f=document.createElement('iframe');f.title='Emblem editor';
+  /* stay hidden until the editor has drawn, so the blank frame never flashes white */
+  f.style.visibility='hidden';f.style.colorScheme='dark';
+  f.addEventListener('load',()=>requestAnimationFrame(()=>{f.style.visibility='';const e=$('emb');e.classList.remove('formed');void e.offsetWidth;e.classList.add('formed');glitchNoise(e.querySelector('.tnoise'));vhsPlay('in')}),{once:true});
   f.srcdoc='<!DOCTYPE html><html lang="en" style="--sat:0px;--sal:'+sl+';--sar:'+sr+';--sab:'+sb+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emblem editor</title></head><body>'+$('tplEmblem').innerHTML+'</body></html>';
-  $('emb').innerHTML='';$('emb').appendChild(f);show('emb');
+  const em=$('emb');em.classList.remove('formed');em.innerHTML='<canvas class="tnoise"></canvas>';em.insertBefore(f,em.firstChild);show('emb');
 }
+/* opening a different emblem would throw away unsaved editor work, so ask first */
+function guardEditor(from,go){if(!edDirty())return go();
+  genAsk('UNSAVED EMBLEM','The emblem editor has unsaved changes. Discard them?','Discard',go,'Keep editing',()=>startEditor(from))}
+function openEmblemEditor(from){/* team creator: "make your own" */
+  const go=()=>{const l=libEnsure();let it=TC.emb&&l.items.find(i=>i.code===TC.emb);if(TC.emb&&!it){it={id:embUid(),name:'Team logo',code:TC.emb,t:Date.now()};l.items.unshift(it);libPut(l)}startEditor('creator',it?it.id:null)};
+  closeModals();guardEditor('creator',go)}
 window.PS_onEmblemLib=()=>{MYEMB=readTeamCode()};
-window.PS_closeEmblemEditor=()=>{
+window.PS_editorBackLabel=()=>EMB_FROM==='creator'?'Return to team setup?':'Return to Emblem Library?';
+window.PS_closeEmblemEditor=dest=>{
   MYEMB=readTeamCode();$('emb').innerHTML='';
+  if(dest==='home'){openMenu();return}
   if(EMB_FROM==='creator'){const l=libGet();const pick=(l&&(l.items.find(i=>i.id===l.team)||l.items.find(i=>i.id===l.cur)))||null;if(pick)TC.emb=pick.code;show('menu');fillMenu();openModal('mTeam');updCreator();return}
-  show('menu');fillMenu();
+  openLib(true);
 };
-const teamBtn=()=>{sfx.click&&sfx.click();if(!MY){TC.after='menu';openCreator();return}openEmblemEditor('menu')};
+
+/* ===== shared helpers for the team menus ===== */
+function enterScreen(id,back){
+  drawMenuBG();show(id);const el=$(id),bg=el.querySelector('.tbg'),src=$('bgc');
+  bg.width=src.width;bg.height=src.height;bg.getContext('2d').drawImage(src,0,0);
+  el.classList.remove('formed');void el.offsetWidth;el.classList.add('formed');glitchNoise(el.querySelector('.tnoise'));
+  vhsPlay(back?'out':'in');
+}
+function genDlg(title,html){$('gT').textContent=title;$('gB').innerHTML=html;openModal('mGen')}
+function genAsk(title,msg,yesT,yes,noT,no){genDlg(title,`<p>${esc(msg)}</p><div class="row"><button class="btn gold" id="gY">${esc(yesT||'Yes')}</button><button class="btn alt" id="gN">${esc(noT||'No')}</button></div>`);
+  $('gY').onclick=()=>{closeModals();yes&&yes()};$('gN').onclick=()=>{closeModals();no&&no()}}
+function genMsg(t,bad){const m=$('gB').querySelector('.gmsg');if(m){m.textContent=t;m.classList.toggle('bad',!!bad)}}
+async function copyText(ta){try{await navigator.clipboard.writeText(ta.value);genMsg('Copied')}catch(_){ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}genMsg(ok?'Copied':'Copying was blocked here: the text is selected, copy it manually.',!ok)}}
+/* full-screen viewer: swipe between slides, tap anywhere to close */
+function openViewer(slides){
+  const v=$('viewer');
+  v.innerHTML=`<div class="vtrack">${slides.map(s=>`<div class="vslide"><div class="vart${s.sq?' sq':''}">${s.html}</div><b>${esc(s.label)}</b></div>`).join('')}</div>`+
+    (slides.length>1?`<div class="vdots">${slides.map((s,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:'')+`<div class="vhint">${slides.length>1?'Swipe to switch &middot; ':''}tap anywhere to close</div>`;
+  v.classList.add('on');sfx.click&&sfx.click();
+  const tr=v.querySelector('.vtrack'),dots=[...v.querySelectorAll('.vdots i')];let drag=null,moved=false;
+  tr.onscroll=()=>{const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));dots.forEach((d,k)=>d.classList.toggle('on',k===i))};
+  tr.onpointerdown=e=>{moved=false;if(e.pointerType==='mouse'){drag={x:e.clientX,s:tr.scrollLeft};tr.style.scrollSnapType='none'}};
+  tr.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)moved=true;tr.scrollLeft=drag.s-dx};
+  const end=()=>{if(!drag)return;const i=Math.round(tr.scrollLeft/tr.clientWidth);drag=null;tr.style.scrollSnapType='';tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})};
+  tr.onpointerup=end;tr.onpointercancel=end;
+  v.onclick=()=>{if(moved){moved=false;return}v.classList.remove('on');v.innerHTML=''};
+}
+
+/* ===== TEAM EDITOR ===== */
+function openTeam(back){if(!MY){TC.after='menu';openCreator();return}enterScreen('team',back===true);fillTeam()}
+function fillTeam(){const t=SAVE.team;$('tmName').value=t.name;$('tmHelm').innerHTML=helmetSVG(t);$('tmEmb').innerHTML=logo(t)}
+$('tmName').addEventListener('change',()=>{const v=$('tmName').value.trim().slice(0,16);if(!v||!SAVE.team){$('tmName').value=SAVE.team?SAVE.team.name:'';return}SAVE.team.name=v;persist();fillTeam();toast('Team name saved')});
+$('tmName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('tmShow').onclick=()=>{const t=SAVE.team;openViewer([{html:helmetSVG(t),label:'Helmet + emblem'},{html:logo(t),label:'Emblem',sq:true},{html:helmetSVG(t,false,true),label:'Helmet'}])};
+$('tmBack').onclick=()=>openMenu();
+$('tmHelmBtn').onclick=openHelm;$('tmLibBtn').onclick=openLib;
+const teamBtn=()=>{sfx.click&&sfx.click();openTeam()};
 $('uTeam').onclick=teamBtn;$('uTeam').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();teamBtn()}};
+
+/* ===== HELMET FITTING ===== */
+function openHelm(){enterScreen('hfit');fillHelm()}
+function fillHelm(){const t=SAVE.team,h=t.helm;
+  $('hfPrev').innerHTML=helmetSVG(t);
+  const mini=hh=>helmetSVG(Object.assign({},t,{helm:Object.assign({},h,hh)}));
+  $('hfType').innerHTML=HTYPES.map((n,i)=>`<button data-h="${i}" class="${i===h.type?'sel':''}">${mini({type:i})}${n}</button>`).join('');
+  $('hfMask').innerHTML=MTYPES.map((n,i)=>`<button data-m="${i}" class="${i===h.mask?'sel':''}">${mini({mask:i})}${n}</button>`).join('');
+  const sw=(list,cur)=>list.map(c=>`<button data-c="${c}" aria-label="color ${c}" style="background:${c}" class="${c===cur?'sel':''}"></button>`).join('');
+  $('hfCol').innerHTML=sw(PALETTE,h.color);$('hfMCol').innerHTML=sw(MASKCOL,h.maskColor)}
+const hfSet=(k,v)=>{SAVE.team.helm[k]=v;persist();fillHelm();sfx.click&&sfx.click()};
+$('hfType').onclick=e=>{const b=e.target.closest('[data-h]');if(b)hfSet('type',+b.dataset.h)};
+$('hfMask').onclick=e=>{const b=e.target.closest('[data-m]');if(b)hfSet('mask',+b.dataset.m)};
+$('hfCol').onclick=e=>{const b=e.target.closest('[data-c]');if(b)hfSet('color',b.dataset.c)};
+$('hfMCol').onclick=e=>{const b=e.target.closest('[data-c]');if(b)hfSet('maskColor',b.dataset.c)};
+$('hfBack').onclick=()=>openTeam(true);$('hfHome').onclick=()=>openMenu();
+
+/* ===== EMBLEM LIBRARY (full menu; same library as the editor: pixelShuffleLibrary) ===== */
+let LSEL=null,LDEL=0;
+function openLib(back){enterScreen('elib',back===true);LDEL=0;renderLib()}
+function renderLib(){const l=libEnsure();if(!l.items.some(i=>i.id===LSEL))LSEL=null;
+  $('elGrid').innerHTML=l.items.length?l.items.map(it=>`<button class="eltile${it.id===LSEL?' sel':''}" data-id="${it.id}">${l.team===it.id?'<span class="elbdg">&#9733; TEAM</span>':''}<img src="${embURL(it.code)||''}" alt="${esc(it.name)}"><b>${esc(it.name)}</b></button>`).join(''):'<p class="elempty">No emblems yet. Tap + New emblem to make one.</p>';
+  const s=l.items.find(i=>i.id===LSEL);
+  $('elAct').innerHTML=s?`<b class="elname">${esc(s.name)}${l.team===s.id?' &middot; &#9733; team logo':''}</b>`+
+    [['view','View',''],['edit','Edit','blue'],['team',l.team===s.id?'&#9733; Team logo':'Use as team logo','gold'],['rename','Rename',''],['dup','Duplicate',''],['share','Share code',''],['del',LDEL?'Tap again to delete':'Delete','red']]
+      .map(([a,t,c])=>`<button class="pnl tb ${c}" data-a="${a}">${t}</button>`).join(''):'<span class="elhint">Tap an emblem to select it &middot; tap it again to view it</span>';
+  $('elCount').textContent=`${l.items.length} saved`}
+$('elGrid').onclick=e=>{const b=e.target.closest('.eltile');if(!b)return;const id=b.dataset.id;LDEL=0;if(id===LSEL)return libAct('view');LSEL=id;renderLib();sfx.click&&sfx.click()};
+$('elAct').onclick=e=>{const b=e.target.closest('[data-a]');if(b)libAct(b.dataset.a)};
+function libAct(a){const l=libEnsure(),s=l.items.find(i=>i.id===LSEL);if(!s)return;
+  if(a!=='del')LDEL=0;
+  if(a==='view'){const base=SAVE.team||GENERIC;return openViewer([{html:embSVG(s.code,s.name),label:s.name,sq:true},{html:helmetSVG(Object.assign({},base,{emb:s.code,mine:false})),label:'On your helmet'}])}
+  if(a==='edit')return guardEditor('library',()=>startEditor('library',s.id));
+  if(a==='team'){l.team=l.team===s.id?null:s.id;libPut(l);MYEMB=readTeamCode();renderLib();return toast(l.team?`“${s.name}” is now your team logo`:'Team logo cleared')}
+  if(a==='rename'){genDlg('RENAME',`<p>New name for this emblem:</p><input class="gtxt" id="gIn" maxlength="28" value="${esc(s.name)}"><p class="gmsg"></p><div class="row"><button class="btn gold" id="gOk">Rename</button><button class="btn alt" id="gNo">Back</button></div>`);
+    const go=()=>{const v=$('gIn').value.trim().slice(0,28);if(!v)return genMsg('Type a name first',true);s.name=v;libPut(l);closeModals();renderLib()};
+    $('gOk').onclick=go;$('gNo').onclick=closeModals;$('gIn').onkeydown=e=>{if(e.key==='Enter')go()};$('gIn').focus();$('gIn').select();return}
+  if(a==='dup'){const c={id:embUid(),name:(s.name+' copy').slice(0,28),code:s.code,t:Date.now()};l.items.splice(l.items.indexOf(s)+1,0,c);LSEL=c.id;libPut(l);renderLib();return toast(`Duplicated “${s.name}”`)}
+  if(a==='share'){genDlg(s.name.toUpperCase(),`<p>${s.code.length} characters. Paste it into Import codes to add this emblem anywhere.</p><textarea id="gTa" readonly>${esc(s.code)}</textarea><p class="gmsg"></p><div class="row"><button class="btn gold" id="gCp">Copy code</button>${navigator.share?'<button class="btn" id="gSh">Share…</button>':''}<button class="btn alt" id="gNo">Back</button></div>`);
+    $('gCp').onclick=()=>copyText($('gTa'));$('gNo').onclick=closeModals;if($('gSh'))$('gSh').onclick=async()=>{try{await navigator.share({title:'Pixel Shuffle emblem',text:s.code})}catch(err){if(err.name!=='AbortError')genMsg('Sharing isn\'t allowed here: use Copy code.',true)}};return}
+  if(a==='del'){if(!LDEL){LDEL=1;renderLib();setTimeout(()=>{if(LDEL){LDEL=0;renderLib()}},3000);return}
+    LDEL=0;l.items=l.items.filter(i=>i!==s);if(l.team===s.id)l.team=null;if(l.cur===s.id)l.cur=null;LSEL=null;libPut(l);MYEMB=readTeamCode();renderLib();return toast(`Deleted “${s.name}”`)}
+}
+$('elNew').onclick=()=>guardEditor('library',()=>startEditor('library',null));
+$('elExp').onclick=()=>{const l=libEnsure(),all=l.items.map(i=>`${i.name.replace(/\|/g,'/')} | ${i.code}`).join('\n');
+  genDlg('EXPORT ALL',`<p>Every saved emblem, one per line (name | code). Keep it in Notes as a backup; Import codes brings them back.</p><textarea id="gTa" readonly>${esc(all)}</textarea><p class="gmsg"></p><div class="row"><button class="btn gold" id="gCp">Copy all</button><button class="btn alt" id="gNo">Back</button></div>`);
+  $('gCp').onclick=()=>copyText($('gTa'));$('gNo').onclick=closeModals};
+$('elImp').onclick=()=>{genDlg('IMPORT CODES',`<p>Paste one or more emblem codes, one per line. “Name | PSE1-…” lines keep their names.</p><textarea id="gTa" placeholder="Thunder Bulls | PSE1-…"></textarea><p class="gmsg"></p><div class="row"><button class="btn gold" id="gOk">Add to library</button><button class="btn alt" id="gNo">Back</button></div>`);
+  $('gNo').onclick=closeModals;
+  $('gOk').onclick=()=>{const l=libEnsure();let ok=0,bad=0;for(const line of $('gTa').value.split(/\n+/)){const m=line.match(/PSE1-[A-Za-z0-9_-]+/);if(!m)continue;
+      try{EmblemCore.decode(m[0]);const nm=(line.includes('|')?line.split('|')[0].trim():'')||'Imported '+(l.items.length+1);l.items.push({id:embUid(),name:nm.slice(0,28),code:m[0],t:Date.now()});ok++}catch(_){bad++}}
+    if(!ok&&!bad)return genMsg('No PSE1- codes found in that text',true);libPut(l);renderLib();if(!ok)return genMsg(`${bad} code${bad===1?'':'s'} could not be read`,true);closeModals();toast(`Added ${ok} emblem${ok===1?'':'s'}${bad?` · ${bad} unreadable`:''}`)}};
+$('elBack').onclick=()=>openTeam(true);$('elHome').onclick=()=>openMenu();
 
 /* --- exhibition --- */
 let EX={i:0,d:0},GAME=null;
@@ -2821,10 +3095,17 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
     cx.putImageData(this.img,0,hz);
     /* end-zone grandstands: the user's per-yard-line pictures, pinned to the grass, swapped by yard line */
     if(EZ_ON){const D=H-hz,o=D*26/94,sN=W/26,Kk=(D+o)/sN,Vy=hz-o,fw=this.cv.clientWidth/W,cam=this.cam;
-     if(!this.ezEls){const wrap=$('ezWrap');this.ezEls=EZK.map(k=>{const im=document.createElement('div');im.className='ezimg';im.innerHTML='<img alt="" decoding="async" src="sprites/crowd/'+k[2]+'"><img class="ezc" alt="" decoding="async" src="sprites/crowd/c_'+k[2]+'">';
+     if(!this.ezEls){const wrap=$('ezWrap');this.ezEls=EZK.map(k=>{const im=document.createElement('div');im.className='ezimg';im.innerHTML='<img alt="" decoding="async" src="sprites/crowd/'+k[2]+'"><canvas class="ezf ezcrowd"></canvas><canvas class="ezf"></canvas><img class="ezmask" alt="" decoding="async" src="sprites/crowd/c_'+k[2]+'">';
+       /* the corner crowd is drawn live exactly like the back crowd: one game pixel per fan, same colours (incl. both teams), every 3rd row a darker seat line following the stand's slope */
+       const cm=im.children[3],cc=im.children[1],fc=im.children[2];im._f={cv:fc,cc,pts:null,cols:null};
+       const prep=()=>{const fw=Math.max(8,Math.round(k[5]*W)),fh=Math.max(8,Math.round(fw*cm.naturalHeight/cm.naturalWidth));fc.width=cc.width=fw;fc.height=cc.height=fh;
+         const t=document.createElement('canvas');t.width=fw;t.height=fh;const x=t.getContext('2d');x.drawImage(cm,0,0,fw,fh);const d=x.getImageData(0,0,fw,fh).data,pts=[],top=new Array(fw).fill(-1);
+         for(let i=0;i<fw*fh;i++)if(d[i*4+3]>110){pts.push(i);const px=i%fw;if(top[px]<0)top[px]=Math.floor(i/fw)}
+         im._f.pts=pts;im._f.w=fw;im._f.top=top;im._f.cols=null};
+       if(cm.complete&&cm.naturalWidth)prep();else cm.addEventListener('load',prep,{once:true});
        im.style.left=(k[3]*100)+'%';im.style.top=(k[4]*100)+'%';im.style.width=(k[5]*100)+'%';im.style.height=(k[6]*100)+'%';wrap.appendChild(im);return im})}
      const op=new Array(EZK.length).fill(0),B=.8,jy=this.ex>.3&&(this.frame>>3)%2?-(this.cv.clientHeight/H):0;
-     if(jy!==this.ezJ){this.ezJ=jy;const tf=jy?'translateY('+jy.toFixed(1)+'px)':'';this.ezEls.forEach(el=>{el.lastChild.style.transform=tf})}
+     if(jy!==this.ezJ){this.ezJ=jy;const tf=jy?'translateY('+jy.toFixed(1)+'px)':'';this.ezEls.forEach(el=>{el.children[1].style.transform=tf;el.children[2].style.transform=tf})}
      /* exact picture when the ball sits on a yard line; between lines use the one on the end-zone side (its outer edge stays off screen); quick fade when it swaps */
      if(!this.ezOp)this.ezOp=new Array(EZK.length).fill(0);
      ['l','r'].forEach(sd=>{let ks=EZK.map((k,i)=>[k[1],i]).filter(([c,i])=>EZK[i][0]===sd).sort((a,b)=>a[0]-b[0]);
@@ -2833,7 +3114,12 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
      for(let i=0;i<op.length;i++){const d=op[i]-this.ezOp[i];this.ezOp[i]=Math.abs(d)<.2?op[i]:this.ezOp[i]+Math.sign(d)*.2;op[i]=this.ezOp[i]}
      this.ezEls.forEach((el,i)=>{const k=EZK[i],s=k[5]*W/10,dx=(k[1]-cam)*s;/* fully off screen at the 10, fully in at the goal line */
        if(op[i]<.01||Math.abs(dx)>=W||Math.abs(k[1]-cam)>10){if(el.style.visibility!=='hidden')el.style.visibility='hidden';return}
-       el.style.visibility='visible';el.style.opacity=op[i]>.99?'':op[i].toFixed(2);el.style.transform='translateX('+(dx*fw).toFixed(1)+'px)'})}
+       el.style.visibility='visible';el.style.opacity=op[i]>.99?'':op[i].toFixed(2);el.style.transform='translateX('+(dx*fw).toFixed(1)+'px)';
+       const F=el._f;if(F&&F.pts&&F.pts.length&&F.cols!==this.cols&&this.cols){F.cols=this.cols;const g=F.cc.getContext('2d');g.clearRect(0,0,F.cc.width,F.cc.height);
+         for(const p of F.pts){const px=p%F.w,py=Math.floor(p/F.w);let col=this.cols[Math.floor(Math.random()*this.cols.length)];if((py-F.top[px])%3===2)col=shade(col,.55);g.fillStyle=col;g.fillRect(px,py,1,1)}}
+       if(F&&F.pts&&F.pts.length){const c=F.cv.getContext('2d');c.clearRect(0,0,F.cv.width,F.cv.height);
+         const n=Math.max(1,Math.round((3+this.ex*40)*F.pts.length/(W*(this.sB-this.sT||40))*1.4));
+         for(let q=0;q<n;q++){const p=F.pts[Math.floor(Math.random()*F.pts.length)];c.fillStyle=Math.random()<.7?'#ffffff':'#ffe98a';c.fillRect(p%F.w,Math.floor(p/F.w),1,1)}}})}
     {const cx=this.pc;cx.clearRect(0,0,W,H);
     /* goal posts at the back of each end zone */
     {const scr=(X,dz)=>{const yy=(D+o)/(dz/Dz+1)-o,s=sN*(yy+o)/(D+o);return [W/2-.5+(X-cam)*s,hz+yy,s]};
@@ -3020,7 +3306,7 @@ async function play(){
   S.touches[c.myPri.id]=(S.touches[c.myPri.id]||0)+1;
   const res=resolve(offC,defC);
   const myCard=document.querySelector('.slot.pri.mine .card'),opCard=document.querySelector('.slot.pri.opp .card');
-  if(S.clk-clkStep()<=0)sfx.tick();
+  if(S.clk<=120)sfx.tick();/* every play run inside the 2-minute warning */
   myCard.classList.add('clash-l');opCard.classList.add('clash-r');
   await wait(272);
   sfx.tackle();
