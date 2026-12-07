@@ -11,6 +11,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
+<script>
+/* iPhone: Safari can't lock orientation, so the game runs in a full-screen frame that is turned 90° whenever the phone is upright. */
+(function(){
+  if(window.top!==window||/inner/.test(location.hash)||!/iPhone|iPod/.test(navigator.userAgent))return;
+  document.write('<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}#psShell{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#000}#psProbe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}</style><plaintext style="display:none">');
+  document.addEventListener('DOMContentLoaded',function(){
+    var f=document.createElement('iframe'),pr=document.createElement('div');f.id='psShell';f.title='Gridiron Shuffle';f.setAttribute('allow','autoplay; fullscreen');
+    f.src=location.pathname+location.search+'#inner';pr.id='psProbe';document.body.appendChild(pr);document.body.appendChild(f);
+    function lay(){var W=innerWidth,H=innerHeight,cs=getComputedStyle(pr),t=parseFloat(cs.paddingTop)||0,r=parseFloat(cs.paddingRight)||0,b=parseFloat(cs.paddingBottom)||0,l=parseFloat(cs.paddingLeft)||0,ins;
+      if(H>W){f.style.width=H+'px';f.style.height=W+'px';f.style.transform='translate('+W+'px,0) rotate(90deg)';ins=[t,b,l]}
+      else{f.style.width=W+'px';f.style.height=H+'px';f.style.transform='none';ins=[l,r,b]}
+      try{var d=f.contentDocument&&f.contentDocument.documentElement;if(d){d.style.setProperty('--sal',ins[0]+'px');d.style.setProperty('--sar',ins[1]+'px');d.style.setProperty('--sab',ins[2]+'px')}}catch(e){}}
+    f.addEventListener('load',lay);addEventListener('resize',lay);addEventListener('orientationchange',function(){setTimeout(lay,250)});lay();setTimeout(lay,600);
+  });
+})();
+</script>
 <title>Gridiron Shuffle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Bungee&family=Russo+One&display=swap" rel="stylesheet">
@@ -611,7 +627,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .slides.drag{scroll-snap-type:none;cursor:grabbing}
 .slides .tbd.slide{flex:0 0 100%;min-width:0;height:100%!important;margin:0!important;scroll-snap-align:start;user-select:none}
 .slides .tbd em{font-style:normal;font-size:12px;color:#7d8792}
-.sarr{position:absolute;top:50%;transform:translateY(-60%);width:34px;height:44px;background:rgba(0,0,0,.55);box-shadow:0 0 0 2px #000;font-size:14px;z-index:3}
+/* slide arrows removed: swipe or tap the dots */
+.sarr{display:none!important;position:absolute;top:50%;transform:translateY(-60%);width:34px;height:44px;background:rgba(0,0,0,.55);box-shadow:0 0 0 2px #000;font-size:14px;z-index:3}
 .sarr.l{left:6px}.sarr.r{right:6px}
 .dots{display:flex;gap:8px;justify-content:center;padding:6px 0 0}
 .dots button{width:12px;height:12px;background:#3a4552;box-shadow:0 0 0 2px #000}
@@ -665,6 +682,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* bottom controls: no bar, just buttons */
 #game .ctl{position:absolute;left:0;right:0;bottom:0;height:13vh;z-index:8;display:flex;align-items:center;gap:1vw;background:none!important;border:0!important;box-shadow:none!important;padding:0 max(4.5vw,var(--sar)) max(.8vh,calc(var(--sab)*.4)) max(4.5vw,var(--sal))}
 #game .ctl .ib{flex:0 0 9.4vw;width:auto;height:11.5vh}
+#game .ctl #bTO.armed{background:linear-gradient(#ffcf3a,#e08c00);box-shadow:0 3px 0 #7a4a00}
+#game .ctl #bTO.armed small,#game .ctl #bTO.armed svg{filter:drop-shadow(0 1px 0 #7a4a00)}
+.toHead{position:absolute;left:50%;top:19%;transform:translate(-50%,-30%) scale(.8);z-index:9;pointer-events:none;opacity:0;text-align:center;background:rgba(5,9,14,.92);box-shadow:inset 0 0 0 2px #ffcf3a,0 0 0 3px #000;padding:1.4vh 2.4vw;transition:opacity .18s,transform .18s}
+.toHead b{display:block;font:clamp(14px,2.6vw,28px) 'Press Start 2P',monospace;color:#ffcf3a;text-shadow:2px 2px 0 #000}
+.toHead small{display:block;margin-top:.8vh;font:clamp(7px,1vw,11px) 'Press Start 2P',monospace;color:#fff}
+.toHead.show{opacity:1;transform:translate(-50%,-30%) scale(1)}
 #game .ctl .sndb{flex:0 0 5.8vw;height:9vh;width:auto;position:static}
 #game .ctl .side{flex:0 0 13vw;height:8.5vh;display:flex;align-items:center;justify-content:center;background:rgba(5,9,14,.85);box-shadow:inset 0 0 0 2px #24364c,0 0 0 2px #000;font:clamp(9px,1.25vw,14px) 'Press Start 2P',monospace;margin-left:1.5vw}
 #game .ctl .side.o{color:#7dffad}#game .ctl .side.d{color:#ff8a83}
@@ -756,6 +779,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ctap{display:block!important;visibility:hidden}
 .ctap.on{visibility:visible}
 .simHome{display:none!important}
+
+/* ===== emblem editor screen + custom team emblems ===== */
+#emb.screen{position:fixed;inset:0;padding:0!important;gap:0;z-index:40;background:#14121f}
+#emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#14121f}
+#uTeam{cursor:pointer;flex:1 1 auto;min-width:0}
+#uTeam:hover,#uTeam:focus-visible{filter:brightness(1.18);outline:none}
+#uTeam span{max-width:none}
+#menu .topbar .spacer{display:none}
+#tLogos{grid-template-columns:repeat(6,minmax(0,1fr))}
+#tLogos button.mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;line-height:1.2;color:var(--gold);text-align:center}
+#tLogos button.mk b{font-size:20px;line-height:1}
+.tlhint{font-size:11px;color:var(--mut);margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -780,7 +815,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <div class="mwrap">
     <div class="topbar">
       <div class="pnl lvl gl" style="--d:.15s"><div><small>LEVEL</small><b id="uLvl">1</b></div><div class="xpb"><em id="uXp">0/120</em><i id="uXpBar" style="--p:0%"></i></div></div>
-      <div class="pnl tlogo gl" style="--d:.25s" id="uTeam"></div>
+      <div class="pnl tlogo gl" style="--d:.25s" id="uTeam" role="button" tabindex="0" aria-label="Edit your team logo"></div>
       <div class="spacer"></div>
       <div class="pnl cur gl" style="--d:.35s" title="Cash" aria-label="Cash"><span id="icCash"></span><b id="uCash">0</b></div>
       <div class="pnl cur gl" style="--d:.42s" title="Contracts" aria-label="Contracts"><span id="icCon"></span><b id="uCon">0</b></div>
@@ -791,7 +826,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="mside gl" style="--d:.7s" id="cardL"></div>
       <div class="feat gl" style="--d:.6s" aria-roledescription="carousel" aria-label="Featured events">
         <div class="slides" id="slides" tabindex="0"><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 1 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>1 / 4</em></div><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 2 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>2 / 4</em></div><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 3 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>3 / 4</em></div><div class="tbd slide" role="group" aria-roledescription="slide" aria-label="Slide 4 of 4"><svg class="cone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM6 3h4v3H6zM5 6h6v2H5z" fill="#9aa4ae"/><path d="M6 5h4v1H6zM5 8h6v1H5z" fill="#d6dce2"/><path d="M4 9h8v3H4zM2 12h12v2H2z" fill="#9aa4ae"/><path d="M4 10h8v1H4z" fill="#d6dce2"/></svg><b>TBD</b><div class="tape"></div><span>UNDER CONSTRUCTION</span><em>4 / 4</em></div></div>
-        <button class="sarr l" id="sPrev" aria-label="Previous slide">&#9664;</button><button class="sarr r" id="sNext" aria-label="Next slide">&#9654;</button>
         <div class="dots" id="sDots"><button aria-label="Go to slide 1"></button><button aria-label="Go to slide 2"></button><button aria-label="Go to slide 3"></button><button aria-label="Go to slide 4"></button></div>
       </div>
       <div class="mside gl" style="--d:.78s" id="cardR"></div>
@@ -821,7 +855,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <li>Drive <b>80 yards in 4 downs</b>. No first downs: score or lose the ball.</li>
     <li>Each play, your <b>middle card</b> faces theirs. Higher rating usually wins. You can see both next-down cards.</li>
     <li>Counters <b>+20%</b>: LB &gt; QB, DL &gt; RB, DB &gt; WR/TE, QB &gt; DL, RB &gt; DB, WR/TE &gt; LB. Captains <b>+10%</b>.</li>
-    <li><b>Swap</b> your two cards 3&times; per half. <b>Shuffle</b> redraws everyone's cards once per half. 15 plays per half.</li>
+    <li><b>Swap</b> your two cards 3&times; per half. <b>Shuffle</b> redraws everyone's cards once per half. 10 plays per half: the clock drops 2 minutes a play down to 5:00, then 1 minute. <b>Timeouts</b>: 3 per half, usable from 2:00 left; call one before a play and that play only takes 5 seconds.</li>
   </ul></div>
   <button class="btn" id="bKick">Kickoff</button>
 </section>
@@ -845,10 +879,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div class="pop" id="pop"></div>
     <div class="tip" id="tip"></div>
     <div class="toss" id="toss"></div>
+    <div class="toHead" id="toHead"><b>TIMEOUT</b><small>Next play runs 5 seconds</small></div>
   </div>
   <div class="ctl">
     <button class="ib" id="bShuf" aria-label="Shuffle"><span class="n" id="nShuf">1</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><small>SHUFFLE</small></button>
     <button class="ib" id="bSwap" aria-label="Swap"><span class="n" id="nSwap">3</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><small>SWAP</small></button>
+    <button class="ib" id="bTO" aria-label="Timeout" disabled><span class="n" id="nTO">3</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v3"/></svg><small>TIMEOUT</small></button>
     <button class="sndb" id="sndGame" aria-label="Sound on or off"></button>
     <div class="side" id="side"></div>
     <div class="dir" id="dir"></div>
@@ -866,6 +902,923 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </section>
 
 </div>
+<section id="emb" class="screen" aria-label="Emblem editor"></section>
+<template id="tplEmblem">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a 16-bit console menu screen — playful, chunky, precise.
+   IDEA: the Black Ops 1 emblem editor rebuilt as an SNES-era create-a-logo screen.
+   PICTURE: the 64×64 pixel emblem canvas itself, framed like an RPG menu window.
+   COLOUR and TYPE: deep RPG-window blue gradients, white frames, SNES button red/yellow/green/blue accents; Press Start 2P titles, Pixelify Sans UI.
+   LAYOUT: layers left, canvas centre, properties right; stacks canvas → layers → properties on narrow screens. */
+:root{color-scheme:dark;--bg:#14121f;--w1:#2d3db0;--w2:#0e1350;--line:#ecebf5;--ink:#f6f4ff;--dim:#b7b4dc;--red:#e2383f;--yel:#f5c518;--grn:#35b85a;--blu:#3d6fe0;--key:#3a3658}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) repeating-linear-gradient(0deg,#0000 0 3px,#ffffff05 3px 4px);color:var(--ink);font:16px/1.45 'Pixelify Sans',system-ui,sans-serif;overflow-x:clip}
+.win{background:linear-gradient(180deg,var(--w1),var(--w2));border:3px solid var(--line);border-radius:7px;box-shadow:0 0 0 3px #000,0 8px 0 3px #0008;padding:14px}
+.btn{font:inherit;font-size:15px;color:#fff;background:var(--key);border:0;border-radius:5px;padding:8px 12px;min-height:40px;box-shadow:inset 0 -4px 0 #0007,0 0 0 2px #000;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.15)}.btn:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #0007,0 0 0 2px #000}
+.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn.on{background:var(--yel);color:#211a00}.btn.red{background:var(--red)}.btn.grn{background:var(--grn)}.btn.blu{background:var(--blu)}.btn.yel{background:var(--yel);color:#211a00}
+.btn:disabled{opacity:.4;cursor:default}
+h1,h2,h3{font-family:'Press Start 2P',monospace;font-weight:400;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:18px max(3vw,14px) 10px}
+.top h1{font-size:clamp(15px,2.2vw,20px);line-height:1.4;text-shadow:3px 3px 0 #000}
+.top h1 span{color:var(--yel)}
+.top p{margin:4px 0 0;color:var(--dim);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header class="top">
+  <div>
+    <h1>PIXEL SHUFFLE <span>EMBLEM EDITOR</span></h1>
+    <p>Black Ops–style layered logo creator · 32 layers · 64×64 SNES palette</p>
+    <p class="libline" id="libName"></p>
+  </div>
+  <div class="tools">
+    <button class="btn" id="bUndo" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button class="btn" id="bRedo" title="Redo (Ctrl+Y)">↷ Redo</button>
+    <button class="btn on" id="bGrid">Grid</button>
+    <button class="btn" id="bLib" style="background:#7b4bd6">Library</button>
+    <button class="btn" id="bSave" title="Save to library (Ctrl+S)">Save</button>
+    <button class="btn grn" id="bExport">Export code</button>
+    <button class="btn blu" id="bImport">Import code</button>
+    <button class="btn" id="bPng">Save PNG</button>
+    <button class="btn red" id="bClear">Clear all</button>
+  </div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:310px minmax(0,1fr) 340px;gap:22px;padding:12px max(3vw,14px) 40px;align-items:start;max-width:1400px;margin:0 auto}
+.layers h2,.props h2{font-size:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;line-height:1.5}
+.layers h2 b{color:var(--yel);font-weight:400}
+#llist{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:560px;overflow:auto;padding:3px}
+.row{display:flex;align-items:center;gap:6px;border-radius:6px}
+.row.drop-a{box-shadow:0 -4px 0 var(--yel)}.row.drop-b{box-shadow:0 4px 0 var(--yel)}.row.dragging{opacity:.45}
+.grab{flex:none;width:26px;height:44px;display:grid;place-items:center;background:#0006;border:0;border-radius:5px;color:var(--dim);font-size:18px;cursor:grab;touch-action:none;padding:0}
+.grab:hover{color:var(--yel)}.grab:active{cursor:grabbing}
+.ck,.all input{flex:none;width:22px;height:22px;accent-color:var(--yel);cursor:pointer;margin:0 4px}
+.row.chk .li{background:#f5c5181f}
+.allrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.allrow .btn{min-height:34px;padding:4px 10px;font-size:14px}
+.all{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px;cursor:pointer}
+.lk{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--dim);border-radius:4px;position:relative;cursor:pointer;background:transparent}
+.lk::before{content:'';position:absolute;left:7px;top:1px;width:8px;height:8px;border:2px solid var(--dim);border-bottom:0;border-radius:5px 5px 0 0;transform:translateX(3px)}
+.lk::after{content:'';position:absolute;left:4px;bottom:3px;width:12px;height:8px;background:var(--dim);border-radius:2px}
+.lk:checked{background:var(--red);border-color:#fff}.lk:checked::before{border-color:#fff;transform:none;left:5px}.lk:checked::after{background:#fff}
+.row.lkd .li{opacity:.55}.ck:disabled{opacity:.25;cursor:not-allowed}
+.locked{opacity:.4;pointer-events:none}
+.locked #bCopyT{pointer-events:auto}
+#lockNote{display:none;background:#e2383f33;border:2px solid var(--red);border-radius:5px;padding:6px 10px;margin:10px 0 0;font-size:14px}
+.li{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:#0007;border:2px solid #0000;border-radius:5px;padding:4px 8px;cursor:pointer}
+.li canvas{width:36px;height:36px;image-rendering:pixelated;background:#22203a;border:2px solid #000;flex:none}
+.li .n{color:var(--dim);font-size:13px;width:2.2em;flex:none}
+.li.sel{border-color:var(--yel);background:#0009}
+.li.sel::before{content:'▶';color:var(--yel);font-size:12px;margin-left:-2px}
+.empty{color:var(--dim);font-size:15px;padding:8px 2px}
+.note{color:var(--dim);font-size:13px;margin:12px 0 0}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.frame{padding:10px;width:100%;max-width:560px}
+#cv{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;touch-action:none;cursor:crosshair;border:2px solid #000;background:#000}
+.prev{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.prev figure{margin:0;text-align:center;color:var(--dim);font-size:13px}
+.prev canvas{display:block;image-rendering:pixelated;background:#2c2a3a;border:2px solid #000;margin:0 auto 4px}
+.help{color:var(--dim);font-size:14px;text-align:center;max-width:560px;margin:0}
+.help kbd{font:inherit;color:var(--ink);background:#ffffff1a;border-radius:3px;padding:0 4px}
+</style>
+<main class="wrap">
+  <aside class="win layers" aria-label="Layers">
+    <h2>LAYERS <b id="lcount">0/32</b></h2>
+    <button class="btn yel" id="bAdd" style="width:100%">+ Add layer</button>
+    <div class="allrow" id="allWrap"><button class="btn" id="bLockAll">Lock all</button><label class="all">Check all <input type="checkbox" id="chkAll"></label></div>
+    <div id="llist"></div>
+    <p class="note">Drag ⠿ to reorder · lock box protects a layer from edits and canvas taps · tick boxes (or Shift+click on canvas) to move, scale and rotate several layers together. Top of list = front. Opens with a sample emblem; press Clear all to start fresh.</p>
+  </aside>
+
+  <section class="stage">
+    <div class="win frame"><canvas id="cv" width="512" height="512" aria-label="Emblem canvas"></canvas></div>
+    <div class="prev">
+      <figure><canvas id="p1" width="32" height="32" style="width:32px;height:32px"></canvas>32px</figure>
+      <figure><canvas id="p2" width="64" height="64" style="width:64px;height:64px"></canvas>1× (64)</figure>
+      <figure><canvas id="p3" width="64" height="64" style="width:128px;height:128px"></canvas>2×</figure>
+    </div>
+    <p class="help">Drag to move · corner squares scale · top knob rotates · wheel scales, <kbd>Shift</kbd>+wheel rotates<br><kbd>←↑↓→</kbd> move <kbd>Q</kbd>/<kbd>E</kbd> rotate <kbd>+</kbd>/<kbd>−</kbd> scale <kbd>H</kbd>/<kbd>V</kbd> flip <kbd>[</kbd>/<kbd>]</kbd> pick layer <kbd>Del</kbd> delete <kbd>Ctrl+D</kbd> duplicate</p>
+  </section>
+
+<style>
+.props h3{font-size:10px;color:var(--yel);margin:18px 0 10px;line-height:1.5}
+.shrow{display:flex;gap:12px;align-items:center}
+#shThumb{width:56px;height:56px;image-rendering:pixelated;background:#22203a;border:2px solid #000;flex:none}
+#shName{font-weight:600;margin-bottom:6px}
+.num{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0a0c33;border:2px solid #000;border-radius:4px;padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums}
+.gl{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto auto;gap:7px;align-items:center;margin:7px 0;font-size:15px}
+.gl .btn{min-height:36px;padding:4px 9px;font-size:14px}
+.sl{display:grid;grid-template-columns:4.2em minmax(0,1fr) 5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+input[type=range]{width:100%;accent-color:var(--yel);height:28px}
+.bgrp{display:flex;flex-wrap:wrap;gap:7px}
+.bgrp .btn{padding:6px 10px;min-height:38px;font-size:14px}
+#pal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:10px 0}
+#pal button{aspect-ratio:1;border:2px solid #000;border-radius:2px;padding:0;cursor:pointer;min-height:20px}
+#pal button.cur{outline:3px solid #fff;outline-offset:-1px;z-index:1}
+.swrow{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
+#swatch{width:34px;height:34px;border:2px solid #000;border-radius:3px;flex:none}
+#noSel{color:var(--dim);padding:6px 0}
+</style>
+  <aside class="win props" aria-label="Layer properties">
+    <h2>EDIT <span id="selName" style="color:var(--dim);font-size:10px"></span></h2>
+    <div id="noSel">No layer selected. Add a layer, or click a shape on the canvas.</div>
+    <div id="lockNote">This layer is locked. Tap its lock box in the layer list to edit it.</div>
+    <div id="selUI">
+      <div class="shrow" id="shRow">
+        <canvas id="shThumb" width="24" height="24"></canvas>
+        <div><div id="shName">—</div><button class="btn" id="bShape">Change shape</button></div>
+      </div>
+      <div id="tfUI">
+      <h3>TRANSFORM</h3>
+      <div class="sl"><label for="iX">Move X</label><input type="range" id="iX" min="-32" max="96" step="0.5"><input type="number" class="num" id="nX" step="any" aria-label="X value"></div>
+      <div class="sl"><label for="iY">Move Y</label><input type="range" id="iY" min="-32" max="96" step="0.5"><input type="number" class="num" id="nY" step="any" aria-label="Y value"></div>
+      <div class="sl"><label for="iW">Width</label><input type="range" id="iW" min="0.05" max="4" step="0.01"><input type="number" class="num" id="nW" step="any" aria-label="W value"></div>
+      <div class="sl"><label for="iH">Height</label><input type="range" id="iH" min="0.05" max="4" step="0.01"><input type="number" class="num" id="nH" step="any" aria-label="H value"></div>
+      <div class="sl"><label for="iR">Rotate</label><input type="range" id="iR" min="0" max="359" step="1"><input type="number" class="num" id="nR" step="any" aria-label="R value"></div>
+      <div class="bgrp">
+        <button class="btn on" id="bLink" title="Keep width and height together">Link W/H</button>
+        <button class="btn" id="bFH">Flip ↔</button>
+        <button class="btn" id="bFV">Flip ↕</button>
+        <button class="btn" id="bCtr">Center</button>
+        <button class="btn" id="bRst">Reset</button>
+      </div>
+      <div class="bgrp" style="margin-top:7px">
+        <button class="btn" id="bCopyT" title="Copy X, Y, width, height and rotation (Ctrl+Shift+C)">Copy transform</button>
+        <button class="btn" id="bPasteT" title="Apply copied X, Y, width, height and rotation (Ctrl+Shift+V)">Paste transform</button>
+      </div>
+      </div>
+      <div id="grpUI">
+      <h3 id="gTitle">GROUP</h3>
+      <div class="gl"><label for="gX">Center X</label><input type="number" class="num" id="gX" step="any"><span></span><span></span></div>
+      <div class="gl"><label for="gY">Center Y</label><input type="number" class="num" id="gY" step="any"><span></span><span></span></div>
+      <div class="gl"><label for="gS">Scale %</label><input type="number" class="num" id="gS" step="any" value="100" title="Type a percent and press Enter"><button class="btn" id="gSm">−5%</button><button class="btn" id="gSp">+5%</button></div>
+      <div class="gl"><label for="gR">Rotate by°</label><input type="number" class="num" id="gR" step="any" value="0" title="Type degrees and press Enter"><button class="btn" id="gRm">−15°</button><button class="btn" id="gRp">+15°</button></div>
+      <div class="bgrp"><button class="btn" id="gFH">Flip ↔</button><button class="btn" id="gFV">Flip ↕</button><button class="btn" id="gCtr">Center</button><button class="btn" id="gNone">Uncheck all</button><button class="btn" id="gPasteT">Paste transform</button></div>
+      <p class="note">Style, opacity, color, Duplicate, Copy and Delete apply to every checked layer.</p>
+      </div>
+      <div id="styleBox">
+      <h3>STYLE</h3>
+      <div class="bgrp" id="gStyle"><button class="btn" data-v="0">Flat</button><button class="btn" data-v="1">Outline</button><button class="btn" data-v="2">Shaded</button></div>
+      <h3>OPACITY</h3>
+      <div class="bgrp" id="gOp"><button class="btn" data-v="0">100%</button><button class="btn" data-v="1">75%</button><button class="btn" data-v="2">50%</button><button class="btn" data-v="3">25%</button></div>
+      </div>
+    </div>
+    <h3>COLOR</h3>
+    <div id="colorBox">
+    <div class="bgrp" id="gTgt"><button class="btn" data-v="layer">Layer</button><button class="btn" data-v="bg">Background</button><button class="btn" id="bNoBg">No background</button></div>
+    <div id="pal"></div>
+    <div class="sl"><label for="cR">Red</label><input type="range" id="cR" min="0" max="31" step="1"><output id="ocR"></output></div>
+    <div class="sl"><label for="cG">Green</label><input type="range" id="cG" min="0" max="31" step="1"><output id="ocG"></output></div>
+    <div class="sl"><label for="cB">Blue</label><input type="range" id="cB" min="0" max="31" step="1"><output id="ocB"></output></div>
+    <div class="swrow"><span id="swatch"></span><span id="hexOut">#000000 · 15-bit 0x0000</span></div>
+    </div>
+    <div id="selUI2">
+      <h3>LAYER</h3>
+      <div class="bgrp" id="layerActs">
+        <button class="btn" id="bUp" title="Bring forward (PgUp)">▲ Up</button>
+        <button class="btn" id="bDn" title="Send back (PgDn)">▼ Down</button>
+        <button class="btn" id="bDup">Duplicate</button>
+        <button class="btn" id="bCopy">Copy</button>
+        <button class="btn" id="bPaste">Paste</button>
+        <button class="btn red" id="bDel">Delete</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.modal .win{width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;gap:12px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mh h2{font-size:13px;line-height:1.5}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;overflow:auto;padding:4px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0007;border:2px solid #0000;border-radius:5px;padding:6px 2px;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;line-height:1.2}
+.cell:hover,.cell:focus-visible{border-color:var(--yel)}
+.cell canvas{width:48px;height:48px;image-rendering:pixelated}
+textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#0a0c33;color:var(--ink);border:2px solid #000;border-radius:4px;padding:10px;resize:vertical;word-break:break-all}
+.dbody p{margin:0 0 10px}
+#dBody{overflow:auto;min-height:0}
+.libline{margin:2px 0 0;font-size:14px;color:var(--dim)}.libline b{color:var(--ink)}.libline .dirty{color:var(--yel)}
+.libtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.libtop .who{flex:1 1 220px;font-size:15px;color:var(--dim)}.libtop .who b{color:var(--ink)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;margin:4px 0 10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0007;border:2px solid #0000;border-radius:6px;padding:8px 4px 6px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;line-height:1.2;min-width:0}
+.tile:hover{border-color:#fff6}.tile.sel{border-color:var(--yel);background:#f5c5181f}
+.tile canvas{width:80px;height:80px;image-rendering:pixelated;border:2px solid #000;background:#2c2a3a}
+.tile .nm2{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tile .meta{color:var(--dim);font-size:11px}
+.tile .bdg{position:absolute;top:4px;left:4px;font-size:10px;padding:1px 5px;border-radius:4px;background:var(--yel);color:#211a00;font-weight:700}
+.tile .bdg.ed{left:auto;right:4px;background:var(--grn);color:#fff}
+.libact{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:8px;border:2px solid var(--yel);border-radius:6px;background:#0005;margin-bottom:10px}
+.libact .ttl{flex:1 1 100%;font-weight:600}
+.libfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.libmsg{min-height:1.3em;color:#9ff0b4;font-size:14px;margin:6px 0 0}.libmsg.bad{color:#ff8b8f}
+.txt{font:16px 'Pixelify Sans',system-ui;color:var(--ink);background:#0a0c33;border:2px solid #000;border-radius:4px;padding:8px 10px;width:100%;max-width:360px}
+html.phone input,html.phone textarea{-webkit-user-select:text;user-select:text}
+html.phone .lib{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}html.phone .tile canvas{width:64px;height:64px}
+html.phone .libact .btn,html.phone .libtop .btn,html.phone .libfoot .btn{min-height:34px;font-size:13px;padding:4px 9px}
+html.sim .simScreen *{scrollbar-width:none}html.sim .simScreen *::-webkit-scrollbar{display:none}
+.err{color:#ff8b8f;min-height:1.4em}
+.pngs{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap}
+.pngs img{image-rendering:pixelated;border:2px solid #000;background:#2c2a3a;display:block}
+.dbody a{color:var(--yel)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:#000;border:3px solid var(--line);border-radius:6px;padding:10px 16px;font-size:15px;transition:transform .2s;z-index:20;pointer-events:none;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:1100px){.wrap{grid-template-columns:230px minmax(0,1fr)}.props{grid-column:1/-1}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{order:-1}#llist{max-height:280px}.tools .btn{padding:6px 10px;font-size:14px}}
+</style>
+<style>
+.simtog{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.simtog input{width:20px;height:20px;accent-color:var(--yel);margin:0}
+#simWrap{position:fixed;inset:0;z-index:60;background:#0b0a12;display:flex;flex-direction:column}
+.simBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:#000;border-bottom:3px solid var(--line)}
+.simBar b{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--yel);margin-right:6px}
+.simBar select{font:inherit;font-size:15px;color:var(--ink);background:var(--key);border:2px solid #000;border-radius:5px;padding:7px 10px;min-height:40px}
+.simBar .hint{color:var(--dim);font-size:13px;margin-left:auto}
+.simStage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.simPhone{position:relative;background:#18181d;border:3px solid #55555f;box-shadow:0 0 0 2px #000,0 20px 60px #000c;transform-origin:center}
+.simScreen{position:absolute;overflow:hidden;background:#000}
+.simScreen{isolation:isolate}
+html.sim #m{position:absolute;inset:0;height:100%;width:100%}
+html.sim .simScreen .modal,html.sim .simScreen #toast,html.sim .simScreen #diag{position:absolute}
+html.sim .simScreen #toast{z-index:20}
+html.sim.phone body{overflow:hidden}
+html.sim #rotate{display:none!important}
+.simNotch{position:absolute;background:#000;pointer-events:none;z-index:2}
+.simHome{position:absolute;height:5px;width:140px;border-radius:3px;background:#f0f0f0cc;pointer-events:none;z-index:2;left:50%;transform:translateX(-50%)}
+.simNote{color:var(--dim);font-size:13px;text-align:center;margin:0;padding:0 16px 10px}
+</style>
+<!-- ===== PHONE LAYOUT (iPhone landscape): desktop controls are moved in here by script ===== -->
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+#m,#rotate,#diag{display:none}
+.mstep{display:none}
+html.phone,html.phone body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.phone body{padding:0;background:#14121f}
+html.phone .top,html.phone .wrap{display:none}
+html.phone #m{display:flex;gap:8px;height:var(--vh,100dvh);padding:max(6px,var(--sat)) max(8px,var(--sar)) max(6px,var(--sab)) max(8px,var(--sal))}
+html.phone.portrait #m{display:none}
+html.phone.portrait #rotate{display:grid}
+#rotate{position:fixed;inset:0;place-items:center;text-align:center;padding:30px;background:#14121f;z-index:50}
+#rotate .ph{width:60px;height:100px;border:4px solid var(--line);border-radius:12px;margin:0 auto 18px;animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.mrail{display:flex;flex-direction:column;gap:6px;flex:none}
+.mrail .btn{width:46px;flex:1;max-height:54px;min-height:36px;padding:0;font-size:19px}
+.mcv{flex:none;align-self:center;padding:4px;width:min(calc(var(--vh,100dvh) - 12px - var(--sat) - var(--sab)),calc(var(--vw,100vw) - var(--sal) - var(--sar) - 370px));aspect-ratio:1}
+.mcv #cv{width:100%;height:100%}
+.mpn{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:7px;position:relative;overflow:hidden}
+.mtabs{display:flex;gap:5px;flex:none}.mtabs .btn{flex:1;min-height:38px;font-size:13px;padding:0 4px}
+.mpane{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.mpane.on{display:flex}
+.mnote{color:var(--dim);font-size:13px;padding:6px 2px}
+html.phone .btn{min-height:34px;font-size:13px;padding:4px 8px}
+html.phone .bgrp{gap:5px}
+html.phone .sl{grid-template-columns:26px 34px minmax(0,1fr) 66px 34px;gap:5px;margin:2px 0;font-size:13px}
+html.phone .sl label{font-size:0}html.phone .sl label::after{content:attr(data-s);font-size:13px}
+html.phone .mstep{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0;font-size:18px}
+html.phone .mrail .btn{font-size:21px;display:inline-flex;align-items:center;justify-content:center}
+html.phone #toast{top:max(8px,var(--sat));bottom:auto;font-size:13px;padding:6px 12px;transform:translateX(-50%) translateY(-250%)}
+html.phone #toast.show{transform:translateX(-50%) translateY(0)}
+html.phone .num{font-size:15px;padding:3px 5px;caret-color:transparent}
+html.phone #tfUI h3{display:none}
+html.phone .props h3,html.phone #grpUI h3,html.phone #styleBox h3{margin:6px 0 5px;font-size:9px}
+html.phone .gl{grid-template-columns:4.6em minmax(0,1fr) auto auto;font-size:13px;margin:4px 0}
+html.phone #grpUI .note{font-size:12px;margin:6px 0 0}
+html.phone #mLayTop{display:flex;gap:6px;align-items:center;flex:none}
+html.phone #bAdd{width:auto!important;flex:1}
+html.phone #allWrap{margin:0;gap:6px}
+html.phone #llist{max-height:none;flex:1;min-height:0;margin:0;padding:2px}
+html.phone .li{font-size:14px;padding:2px 6px}.li canvas{flex:none}
+html.phone #layerActs{flex:none;flex-wrap:nowrap}html.phone #layerActs .btn{flex:1;padding:4px 2px;font-size:12px}
+html.phone #pal{grid-template-columns:repeat(12,minmax(0,1fr));margin:4px 0}
+html.phone #colorBox .sl{grid-template-columns:44px minmax(0,1fr) 26px}
+html.phone #colorBox .sl label{font-size:13px}html.phone #colorBox .sl label::after{content:none}
+html.phone #lockNote{margin:0;font-size:13px}
+html.phone .modal{padding:max(6px,var(--sat)) max(8px,var(--sar)) max(6px,var(--sab)) max(8px,var(--sal))}
+html.phone .modal .win{max-height:100%;overflow:auto;gap:8px;padding:10px}
+html.phone #picker .win{width:100%;height:100%}
+html.phone #grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+html.phone .shrow{gap:10px}
+.np{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;gap:6px;padding:7px;background:linear-gradient(180deg,var(--w1),var(--w2));border-radius:5px}
+.np.open{display:flex}
+.nph{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#npD{font:600 26px/1 'Pixelify Sans',system-ui;text-align:right;background:#0a0c33;border:2px solid #000;border-radius:4px;padding:8px 10px;min-height:44px;overflow:hidden;white-space:nowrap}
+.npk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:1;min-height:0}
+.npk .btn{min-height:0;height:100%;font-size:17px}.npk .btn.sm{font-size:12px}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mlist .btn{min-height:42px;font-size:15px;justify-content:flex-start;padding:0 14px}
+#diag{position:fixed;z-index:30;left:calc(max(8px,var(--sal)) + 60px);top:calc(max(6px,var(--sat)) + 6px);width:250px;background:#000d;border:2px solid var(--yel);border-radius:6px;padding:8px 10px;font:11px/1.45 ui-monospace,Menlo,monospace;color:#e9ffe9}
+#diag.open{display:block}#diag b{color:var(--yel);font-weight:600}
+#diag .btn{min-height:28px;font:12px 'Pixelify Sans',system-ui;padding:2px 8px;margin-top:6px}
+#sap{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
+</style>
+<div id="m">
+  <nav class="mrail" aria-label="Quick actions">
+    <button class="btn yel" id="mBack" aria-label="Back to the main menu" style="font-size:12px">Back</button>
+    <button class="btn" id="mUndo" aria-label="Undo">↶</button>
+    <button class="btn" id="mRedo" aria-label="Redo">↷</button>
+    <button class="btn on" id="mGrid" aria-label="Grid">#</button>
+    <button class="btn grn" id="mExp" aria-label="Export code">⇪</button>
+    <button class="btn blu" id="mImp" aria-label="Import code">⇩</button>
+    <button class="btn" id="mMenu" aria-label="Menu">☰</button>
+  </nav>
+  <div class="win mcv" id="mCanvas"></div>
+  <section class="win mpn">
+    <div class="mtabs" id="mTabs"><button class="btn" data-p="mLay" id="mTabLay">Layers</button><button class="btn on" data-p="mEdit">Edit</button><button class="btn" data-p="mColor">Color</button><button class="btn" data-p="mStyle">Style</button></div>
+    <div class="mpane" id="mLay"><div id="mLayTop"></div><div id="mLayList" style="display:flex;flex-direction:column;flex:1;min-height:0"></div><div id="mLayActs" style="flex:none"></div></div>
+    <div class="mpane on" id="mEdit"><div class="mnote" id="mNoSel">No layer selected. Tap a shape on the canvas, or open Layers › + Add layer.</div></div>
+    <div class="mpane" id="mColor"></div>
+    <div class="mpane" id="mStyle"><div class="mnote" id="mNoSel2">Select a layer to change its shape, style and opacity.</div></div>
+    <div class="np" id="numpad">
+      <div class="nph"><span class="lab" id="npT">VALUE</span><button class="btn" id="npX">Cancel</button></div>
+      <div id="npD">0</div>
+      <div class="npk" id="npK"></div>
+      <div class="bgrp" style="flex-wrap:nowrap"><button class="btn" id="npCopy" style="flex:1">Copy</button><button class="btn" id="npPaste" style="flex:1">Paste</button></div>
+    </div>
+    <div class="np" id="mMenuBox">
+      <div class="nph"><span class="lab">MENU</span><button class="btn" id="mmX">Close</button></div>
+      <div class="mlist">
+        <div class="mnote" id="mmName" style="padding:0 2px"></div>
+        <button class="btn" id="mmLib" style="background:#7b4bd6">Emblem library…</button>
+        <button class="btn" id="mmSave">Save to library</button>
+        <button class="btn yel" id="mmTeam">★ Use as team logo</button>
+        <button class="btn" id="mmPng">Save PNG…</button>
+        <button class="btn" id="mmHelp">Controls help</button>
+        <button class="btn red" id="mmClear">Clear all</button>
+      </div>
+      <div class="mnote">Emblem codes start with PSE1- and work on phone and desktop.</div>
+    </div>
+  </section>
+</div>
+<div id="sap"></div>
+
+
+<div class="modal" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="win">
+    <div class="mh"><h2 id="pkTitle">CHOOSE SHAPE</h2><button class="btn" id="pkClose">Close</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="grid"></div>
+  </div>
+</div>
+<div class="modal" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="win">
+    <div class="mh"><h2 id="dTitle"></h2><button class="btn" id="dClose">Close</button></div>
+    <div class="dbody" id="dBody"></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>window.EmblemCore=parent.EmblemCore;</script>
+
+<!-- ===== EDITOR UI ===== -->
+<script>
+{
+const E=EmblemCore,{RES,SHAPES,c15,rgb5,to8}=E,VIEW=512,PX=VIEW/RES,$=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),off=document.createElement('canvas');off.width=off.height=RES;const octx=off.getContext('2d');
+const hex=c=>'#'+rgb5(c).map(v=>to8(v).toString(16).padStart(2,'0')).join('');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),nrm=a=>((a%360)+360)%360,q4=v=>Math.round(v*4)/4,r2=v=>+(+v).toFixed(2);
+let st={bg:null,layers:[]},sel=-1,link=true,grid=true,target='layer',cur=c15(31,24,3),clip=[],xclip=null,last=null,drag=null,hist=[],hi=-1,kt=0;
+const newL=s=>({s,x:32,y:32,sx:1,sy:1,r:0,c:cur,fh:false,fv:false,o:0,st:0});
+const selL=()=>st.layers[sel];
+const chk=()=>st.layers.filter(l=>l._k&&!l.lk);
+const grp=()=>chk().length>=2;
+const tg=()=>grp()?chk():(selL()&&!selL().lk?[selL()]:[]);
+const ed=()=>{const L=selL();if(L&&L.lk){toast('Layer is locked — unlock it to edit');return null}return L};
+const clean=l=>{const c={...l};delete c._k;delete c.lk;return c};
+
+const chkr=document.createElement('canvas');chkr.width=chkr.height=VIEW;{const c=chkr.getContext('2d');for(let y=0;y<32;y++)for(let x=0;x<32;x++){c.fillStyle=(x+y)%2?'#2b2939':'#373449';c.fillRect(x*16,y*16,16,16)}}
+
+// ---------- palette ----------
+function hsl(h,s,l){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return c15(Math.round(f(0)*31),Math.round(f(8)*31),Math.round(f(4)*31))}
+const PAL=[];for(const[s,l]of[[.8,.8],[.9,.6],[.9,.44],[.75,.27]])for(let h=0;h<360;h+=30)PAL.push(hsl(h,s,l));
+for(let i=0;i<12;i++){const v=Math.round(31-i*31/11);PAL.push(c15(v,v,v))}
+$('pal').innerHTML=PAL.map(c=>`<button data-c="${c}" style="background:${hex(c)}" aria-label="Color ${hex(c)}"></button>`).join('');
+
+// ---------- geometry ----------
+function boxPts(L){const a=L.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hx=16*L.sx,hy=16*L.sy;
+  const tp=(u,v)=>[(L.x+u*hx*c-v*hy*s)*PX,(L.y+u*hx*s+v*hy*c)*PX];const t=tp(0,-1);
+  return{corners:[tp(-1,-1),tp(1,-1),tp(1,1),tp(-1,1)],top:t,rot:[t[0]+s*30,t[1]-c*30]}}
+function groupBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const L of chk())for(const[x,y]of boxPts(L).corners){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const mx=(x0+x1)/2;return{corners:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],top:[mx,y0],rot:[mx,y0-30],c:[mx/PX,(y0+y1)/2/PX]}}
+const snap=()=>chk().map(L=>({L,x:L.x,y:L.y,sx:L.sx,sy:L.sy,r:L.r}));
+function gScale(sn,c,f){const mn=Math.min(...sn.map(s=>Math.min(s.sx,s.sy))),mx=Math.max(...sn.map(s=>Math.max(s.sx,s.sy)));f=clamp(f,.05/mn,8/mx);
+  for(const s of sn){s.L.x=q4(c[0]+(s.x-c[0])*f);s.L.y=q4(c[1]+(s.y-c[1])*f);s.L.sx=r2(s.sx*f);s.L.sy=r2(s.sy*f)}}
+function gRot(sn,c,d){const a=d*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+  for(const s of sn){const dx=s.x-c[0],dy=s.y-c[1];s.L.x=q4(c[0]+dx*co-dy*si);s.L.y=q4(c[1]+dx*si+dy*co);s.L.r=r2(nrm(s.r+d))}}
+function gMove(dx,dy){for(const L of chk()){L.x=q4(L.x+dx);L.y=q4(L.y+dy)}}
+function gFlip(h){const c=groupBox().c;for(const L of chk()){if(h){L.x=q4(2*c[0]-L.x);L.fh=!L.fh}else{L.y=q4(2*c[1]-L.y);L.fv=!L.fv}L.r=r2(nrm(-L.r))}}
+
+// ---------- render ----------
+let render=function(){last=E.renderEmblem(st);draw();previews()};
+function outline(pts,top,rot,col){ctx.save();ctx.lineWidth=2;
+  for(const[c,d]of[['#000',[]],[col,[6,5]]]){ctx.strokeStyle=c;ctx.setLineDash(d);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.moveTo(...top);ctx.lineTo(...rot);ctx.stroke()}
+  ctx.setLineDash([]);for(const p of pts){ctx.fillStyle='#f5c518';ctx.strokeStyle='#000';ctx.fillRect(p[0]-6,p[1]-6,12,12);ctx.strokeRect(p[0]-6,p[1]-6,12,12)}
+  ctx.beginPath();ctx.arc(...rot,8,0,7);ctx.fillStyle='#35b85a';ctx.fill();ctx.stroke();ctx.restore()}
+function draw(){if(!last)return;
+  ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,VIEW,VIEW);
+  if(st.bg==null)ctx.drawImage(chkr,0,0);
+  octx.putImageData(new ImageData(last.data,RES,RES),0,0);ctx.drawImage(off,0,0,VIEW,VIEW);
+  if(grid){ctx.lineWidth=1;for(let i=1;i<RES;i++){ctx.strokeStyle=i===32?'#ffffff66':i%8===0?'#ffffff2e':'#ffffff0d';ctx.beginPath();ctx.moveTo(i*PX+.5,0);ctx.lineTo(i*PX+.5,VIEW);ctx.moveTo(0,i*PX+.5);ctx.lineTo(VIEW,i*PX+.5);ctx.stroke()}}
+  if(grp()){ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='#f5c518aa';ctx.lineWidth=1.5;for(const L of chk()){const b=boxPts(L).corners;ctx.beginPath();b.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke()}ctx.restore();
+    const g=groupBox();outline(g.corners,g.top,g.rot,'#f5c518');return}
+  const L=selL();if(!L)return;const b=boxPts(L);
+  if(L.lk){ctx.save();ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.strokeStyle='#e2383f';ctx.beginPath();b.corners.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke();ctx.restore();return}
+  outline(b.corners,b.top,b.rot,'#fff');
+}
+function previews(){const img=new ImageData(last.data,RES,RES);
+  for(const id of['p1','p2','p3']){const c=$(id),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);
+    if(c.width===RES)x.putImageData(img,0,0);else x.drawImage(off,0,0,c.width,c.height)}}
+function thumb(canvas,L){const R=canvas.width,x=canvas.getContext('2d'),r=E.renderEmblem({bg:null,layers:[L]});octx.putImageData(new ImageData(r.data,RES,RES),0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,R,R);x.drawImage(off,0,0,R,R)}
+function shapeThumb(canvas,s){const R=canvas.width,m=new Uint8Array(R*R),x=canvas.getContext('2d'),d=x.createImageData(R,R);
+  E.rasterShape(SHAPES[s].f,R/2,R/2,R/2-1,R/2-1,0,false,false,R,m);
+  for(let i=0;i<R*R;i++)if(m[i]){d.data[i*4]=236;d.data[i*4+1]=235;d.data[i*4+2]=245;d.data[i*4+3]=255}x.putImageData(d,0,0)}
+
+// ---------- UI sync ----------
+function buildList(){
+  const n=st.layers.length,ll=$('llist');$('lcount').textContent=n+'/'+E.MAX_LAYERS;
+  const free=st.layers.filter(l=>!l.lk).length,k=chk().length,all=$('chkAll'),nl=n-free;$('allWrap').style.display=n?'':'none';all.checked=free>0&&k===free;all.indeterminate=k>0&&k<free;all.disabled=!free;
+  $('bLockAll').textContent=n&&nl===n?'Unlock all':'Lock all';
+  if(!n){ll.innerHTML='<div class="empty">No layers yet. Press Add layer to pick a shape.</div>';return}
+  let h='';for(let i=n-1;i>=0;i--){const L=st.layers[i];
+    h+=`<div class="row${L._k&&!L.lk?' chk':''}${L.lk?' lkd':''}" data-i="${i}"><button class="grab" aria-label="Drag to reorder layer ${i+1}" title="Drag to reorder">⠿</button><button class="li${i===sel?' sel':''}" data-i="${i}"><span class="n">${i+1}</span><canvas width="32" height="32"></canvas><span>${SHAPES[L.s].name}</span></button><input type="checkbox" class="lk" data-i="${i}" aria-label="Lock layer ${i+1}" title="Lock layer"${L.lk?' checked':''}><input type="checkbox" class="ck" data-i="${i}" aria-label="Check layer ${i+1}" title="Check for group edits"${L._k&&!L.lk?' checked':''}${L.lk?' disabled':''}></div>`}
+  ll.innerHTML=h;ll.querySelectorAll('.row').forEach(r=>thumb(r.querySelector('canvas'),st.layers[+r.dataset.i]));
+  ll.querySelector('.li.sel')?.scrollIntoView({block:'nearest'});
+}
+const setOn=(gid,v)=>$(gid).querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
+const setNum=(id,v)=>{const el=$(id);if(document.activeElement!==el)el.value=r2(v)};
+function sync(){
+  const L=selL(),G=grp(),ref=G?chk()[chk().length-1]:L;
+  $('noSel').style.display=ref?'none':'';$('selUI').style.display=$('selUI2').style.display=ref?'':'none';
+  $('shRow').style.display=$('tfUI').style.display=G||!L?'none':'';
+  const LK=!G&&L&&L.lk;$('lockNote').style.display=LK?'block':'none';for(const id of['shRow','tfUI','gStyle','gOp'])$(id).classList.toggle('locked',!!LK);
+  $('bPasteT').disabled=$('gPasteT').disabled=!xclip;$('grpUI').style.display=G?'':'none';
+  $('selName').textContent=G?`${chk().length} CHECKED`:L?`LAYER ${sel+1}`:'';
+  if(G){$('gTitle').textContent=`GROUP · ${chk().length} LAYERS`;const c=groupBox().c;setNum('gX',c[0]);setNum('gY',c[1])}
+  else if(L){
+    $('shName').textContent=SHAPES[L.s].name;shapeThumb($('shThumb'),L.s);
+    for(const[k,id]of[['x','X'],['y','Y'],['sx','W'],['sy','H'],['r','R']]){$('i'+id).value=L[k];setNum('n'+id,L[k])}
+    $('bFH').classList.toggle('on',L.fh);$('bFV').classList.toggle('on',L.fv);
+  }
+  if(ref){setOn('gStyle',ref.st);setOn('gOp',ref.o)}
+  $('bLink').classList.toggle('on',link);setOn('gTgt',target);
+  const c=target==='bg'?(st.bg??cur):(ref?ref.c:cur),[r,g,b]=rgb5(c);
+  $('cR').value=r;$('cG').value=g;$('cB').value=b;$('ocR').textContent=r;$('ocG').textContent=g;$('ocB').textContent=b;
+  const nb=target==='bg'&&st.bg==null;
+  $('swatch').style.background=nb?'repeating-conic-gradient(#2b2939 0 25%,#373449 0 50%) 0 0/12px 12px':hex(c);
+  $('hexOut').textContent=nb?'No background (transparent)':`${hex(c)} · 15-bit 0x${c.toString(16).padStart(4,'0')}`;
+  $('pal').querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.c===c&&!nb));
+  $('bUndo').disabled=hi<=0;$('bRedo').disabled=hi>=hist.length-1;$('bNoBg').classList.toggle('on',st.bg==null);
+  $('bUp').disabled=$('bDn').disabled=G;
+  mSync();libSync();
+}
+const ser=()=>JSON.stringify({bg:st.bg,layers:st.layers},(k,v)=>k==='_k'?undefined:v);
+function commit(){
+  const s=ser();
+  if(hist[hi]!==s){hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>150)hist.shift();hi=hist.length-1;try{localStorage.setItem('pixelShuffleEmblem',s)}catch(e){}}
+  buildList();sync();
+}
+function loadState(s){const ks=st.layers.map(l=>!!l._k),n=st.layers.length;st=JSON.parse(s);
+  if(st.layers.length===n)st.layers.forEach((l,i)=>{if(ks[i])l._k=true});
+  sel=Math.min(sel,st.layers.length-1);if(sel<0&&st.layers.length)sel=st.layers.length-1;render();buildList();sync()}
+const undo=()=>{if(hi>0){hi--;loadState(hist[hi])}},redo=()=>{if(hi<hist.length-1){hi++;loadState(hist[hi])}};
+const upd=()=>{render();sync()};
+const soon=()=>{clearTimeout(kt);kt=setTimeout(commit,350)};
+let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+const refresh=()=>{draw();buildList();sync()};
+const uncheck=()=>st.layers.forEach(l=>{l._k=false});
+
+// ---------- layer ops ----------
+function addLayers(ls){if(st.layers.length+ls.length>E.MAX_LAYERS){toast(`Layer limit reached (${st.layers.length}/32)`);return false}
+  const at=sel>=0?sel+1:st.layers.length;st.layers.splice(at,0,...ls);sel=at+ls.length-1;render();commit();return true}
+const ops={
+  up(){if(grp())return;if(sel<st.layers.length-1){const a=st.layers;[a[sel],a[sel+1]]=[a[sel+1],a[sel]];sel++;render();commit()}},
+  dn(){if(grp())return;if(sel>0){const a=st.layers;[a[sel],a[sel-1]]=[a[sel-1],a[sel]];sel--;render();commit()}},
+  dup(){const src=tg();if(!src.length)return;const G=src.length>1,cp=src.map(l=>({...clean(l),_k:G}));
+    if(st.layers.length+cp.length>E.MAX_LAYERS)return toast(`Layer limit reached (${st.layers.length}/32)`);
+    if(G){uncheck();st.layers.push(...cp);sel=st.layers.length-1;render();commit()}else addLayers(cp);
+    toast(G?`${cp.length} layers duplicated (copies are checked)`:'Layer duplicated')},
+  copy(){const src=tg();if(src.length){clip=src.map(clean);toast(src.length>1?`${src.length} layers copied`:'Layer copied')}},
+  paste(){if(!clip.length)return toast('Nothing copied yet');const G=clip.length>1,cp=clip.map(l=>({...l,_k:G}));if(G)uncheck();if(addLayers(cp))toast(G?`${cp.length} layers pasted (checked)`:'Layer pasted')},
+  del(){if(grp()){const n=chk().length,keep=selL()&&!selL()._k?selL():null;st.layers=st.layers.filter(l=>!l._k);sel=keep?st.layers.indexOf(keep):st.layers.length-1;render();commit();return toast(`${n} layers deleted`)}
+    if(sel<0)return;if(selL().lk)return toast('Layer is locked — unlock it to delete');st.layers.splice(sel,1);sel=Math.min(sel,st.layers.length-1);render();commit()},
+};
+$('bUp').onclick=ops.up;$('bDn').onclick=ops.dn;$('bDup').onclick=ops.dup;$('bCopy').onclick=ops.copy;$('bPaste').onclick=ops.paste;$('bDel').onclick=ops.del;
+
+// ---------- layer list: select, check, drag to reorder ----------
+const ll=$('llist');
+ll.onclick=e=>{const b=e.target.closest('.li');if(b){sel=+b.dataset.i;target='layer';refresh()}};
+ll.onchange=e=>{const c=e.target.closest('.ck');if(c){st.layers[+c.dataset.i]._k=c.checked;refresh()}
+  const l=e.target.closest('.lk');if(l){const L=st.layers[+l.dataset.i];L.lk=l.checked;if(L.lk)L._k=false;draw();commit();toast(L.lk?`Layer ${+l.dataset.i+1} locked`:`Layer ${+l.dataset.i+1} unlocked`)}};
+$('bLockAll').onclick=()=>{const v=!st.layers.every(l=>l.lk);st.layers.forEach(l=>{l.lk=v;if(v)l._k=false});draw();commit();toast(v?'All layers locked':'All layers unlocked')};
+$('chkAll').onchange=e=>{st.layers.forEach(l=>{l._k=e.target.checked&&!l.lk});refresh()};
+let rd=null;
+ll.addEventListener('pointerdown',e=>{const g=e.target.closest('.grab');if(!g)return;e.preventDefault();const row=g.closest('.row');
+  rd={from:+row.dataset.i,row,tgt:null,above:false};row.classList.add('dragging');g.setPointerCapture(e.pointerId)});
+ll.addEventListener('pointermove',e=>{if(!rd)return;
+  const rows=[...ll.querySelectorAll('.row')];rows.forEach(r=>r.classList.remove('drop-a','drop-b'));
+  let t=null,above=false;for(const r of rows){const b=r.getBoundingClientRect();if(e.clientY<b.top+b.height/2){t=r;above=true;break}}
+  if(!t){t=rows[rows.length-1];above=false}rd.tgt=t;rd.above=above;if(t!==rd.row)t.classList.add(above?'drop-a':'drop-b');
+  const lb=ll.getBoundingClientRect();if(e.clientY<lb.top+28)ll.scrollTop-=10;else if(e.clientY>lb.bottom-28)ll.scrollTop+=10});
+const endRd=()=>{if(!rd)return;const r=rd;rd=null;
+  if(r.tgt&&r.tgt!==r.row){const a=st.layers,so=selL(),mv=a[r.from],to=a[+r.tgt.dataset.i];a.splice(r.from,1);const t=a.indexOf(to);a.splice(r.above?t+1:t,0,mv);
+    sel=so?a.indexOf(so):-1;render();commit()}else buildList()};
+ll.addEventListener('pointerup',endRd);ll.addEventListener('pointercancel',endRd);
+
+// ---------- single-layer property controls ----------
+const KEY={X:'x',Y:'y',W:'sx',H:'sy',R:'r'};
+function setProp(id,v){const L=ed();if(!L||!isFinite(v))return;
+  if(id==='X'||id==='Y')L[KEY[id]]=q4(v);
+  else if(id==='R')L.r=r2(nrm(v));
+  else{v=clamp(v,.05,8);const o=id==='W'?'sy':'sx',me=KEY[id];if(link)L[o]=r2(clamp(L[o]*v/L[me],.05,8));L[me]=r2(v)}}
+for(const id of Object.keys(KEY)){
+  $('i'+id).oninput=e=>{setProp(id,+e.target.value);upd()};$('i'+id).onchange=commit;
+  const n=$('n'+id);n.oninput=()=>{if(n.value!==''){setProp(id,+n.value);upd()}};
+  n.onchange=()=>{n.blur();commit()};n.onkeydown=e=>{if(e.key==='Enter'){n.blur();commit()}};n.onblur=()=>sync();}
+$('bLink').onclick=()=>{link=!link;sync()};
+const tog=k=>()=>{const L=ed();if(L){L[k]=!L[k];render();commit()}};
+$('bFH').onclick=tog('fh');$('bFV').onclick=tog('fv');
+$('bCtr').onclick=()=>{const L=ed();if(L){L.x=32;L.y=32;render();commit()}};
+$('bRst').onclick=()=>{const L=ed();if(L){Object.assign(L,{x:32,y:32,sx:1,sy:1,r:0,fh:false,fv:false});render();commit()}};
+$('gStyle').onclick=e=>{const b=e.target.closest('[data-v]'),t=tg();if(b&&t.length){t.forEach(L=>L.st=+b.dataset.v);render();commit()}};
+$('gOp').onclick=e=>{const b=e.target.closest('[data-v]'),t=tg();if(b&&t.length){t.forEach(L=>L.o=+b.dataset.v);render();commit()}};
+
+// ---------- group controls ----------
+const gNum=(id,fn)=>{const n=$(id);const go=()=>{if(n.value!==''&&isFinite(+n.value)){fn(+n.value);render();commit()}};n.onchange=go;n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go();n.select()}}};
+gNum('gX',v=>{const c=groupBox().c;gMove(v-c[0],0)});
+gNum('gY',v=>{const c=groupBox().c;gMove(0,v-c[1])});
+gNum('gS',v=>{if(v>0)gScale(snap(),groupBox().c,v/100);$('gS').value=100});
+gNum('gR',v=>{gRot(snap(),groupBox().c,v);$('gR').value=0});
+const gAct=fn=>()=>{if(grp()){fn();render();commit()}};
+$('gSm').onclick=gAct(()=>gScale(snap(),groupBox().c,.95));$('gSp').onclick=gAct(()=>gScale(snap(),groupBox().c,1.05));
+$('gRm').onclick=gAct(()=>gRot(snap(),groupBox().c,-15));$('gRp').onclick=gAct(()=>gRot(snap(),groupBox().c,15));
+$('gFH').onclick=gAct(()=>gFlip(true));$('gFV').onclick=gAct(()=>gFlip(false));
+$('gCtr').onclick=gAct(()=>{const c=groupBox().c;gMove(32-c[0],32-c[1])});
+$('gNone').onclick=()=>{uncheck();refresh()};
+// ---------- copy / paste transform ----------
+function copyT(){const L=selL();if(!L)return;xclip={x:L.x,y:L.y,sx:L.sx,sy:L.sy,r:L.r};sync();toast(`Transform copied · X ${r2(L.x)} Y ${r2(L.y)} · ${r2(L.sx)}×${r2(L.sy)} · ${Math.round(L.r)}°`)}
+function pasteT(){if(!xclip)return toast('Copy a transform first');const t=tg();if(!t.length)return toast(selL()&&selL().lk?'Layer is locked — unlock it to edit':'Select a layer first');
+  t.forEach(L=>Object.assign(L,xclip));render();commit();toast(t.length>1?`Transform pasted to ${t.length} layers`:'Transform pasted')}
+$('bCopyT').onclick=copyT;$('bPasteT').onclick=$('gPasteT').onclick=pasteT;
+
+// ---------- color ----------
+$('gTgt').onclick=e=>{const b=e.target.closest('[data-v]');if(b){target=b.dataset.v;sync()}};
+$('bNoBg').onclick=()=>{st.bg=null;target='bg';render();commit()};
+function setColor(c,done){cur=c;if(target==='bg')st.bg=c;else{if(!grp()&&selL()&&selL().lk)return toast('Layer is locked — unlock it to edit');tg().forEach(L=>L.c=c)}render();done?commit():sync()}
+$('pal').onclick=e=>{const b=e.target.closest('button');if(b)setColor(+b.dataset.c,true)};
+for(const id of['cR','cG','cB']){$(id).oninput=()=>setColor(c15(+$('cR').value,+$('cG').value,+$('cB').value),false);$(id).onchange=commit}
+
+// ---------- canvas interaction ----------
+function vpt(e){const r=cv.getBoundingClientRect();return{p:[(e.clientX-r.left)*VIEW/r.width,(e.clientY-r.top)*VIEW/r.height],k:VIEW/r.width}}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function inPoly(p,pts){let c=false;for(let i=0,j=3;i<4;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>p[1])!==(yj>p[1])&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)c=!c}return c}
+function local(L,p){const a=L.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p[0]/PX-L.x,dy=p[1]/PX-L.y;return[dx*c+dy*s,-dx*s+dy*c]}
+function hitAt(p){const x=Math.floor(p[0]/PX),y=Math.floor(p[1]/PX),i=y*RES+x;if(x<0||y<0||x>=RES||y>=RES)return-1;
+  for(let j=st.layers.length-1;j>=0;j--)if(!st.layers[j].lk&&last.covers[j][i])return j;return-1}
+// pointers: one finger/mouse = select, move, handles; two fingers = pinch (scale) + twist (rotate) + pan; long-press = check into group
+const pts=new Map();let gest=null,lp=0,lpAt=null,maxTouch=0;
+function gTargets(){if(grp())return{sn:snap(),c:groupBox().c};const L=selL();if(L&&!L.lk)return{sn:[{L,x:L.x,y:L.y,sx:L.sx,sy:L.sy,r:L.r}],c:[L.x,L.y]};return null}
+function startGesture(){const[a,b]=[...pts.values()];clearTimeout(lp);lpAt=null;
+  if(drag&&drag.start){const L=selL();if(L){L.x=drag.start[0];L.y=drag.start[1]}}drag=null;
+  const t=gTargets();gest=t?{...t,d0:Math.max(8,dist(a,b)),a0:Math.atan2(b[1]-a[1],b[0]-a[0]),m0:[(a[0]+b[0])/2,(a[1]+b[1])/2]}:{none:true}}
+function moveGesture(){const g=gest;if(g.none)return;const[a,b]=[...pts.values()];
+  let d=(Math.atan2(b[1]-a[1],b[0]-a[0])-g.a0)*180/Math.PI;if(Math.abs(d)<2)d=0;d=Math.round(d);
+  const mn=Math.min(...g.sn.map(s=>Math.min(s.sx,s.sy))),mx=Math.max(...g.sn.map(s=>Math.max(s.sx,s.sy))),F=clamp(dist(a,b)/g.d0,.05/mn,8/mx);
+  const tx=((a[0]+b[0])/2-g.m0[0])/PX,ty=((a[1]+b[1])/2-g.m0[1])/PX,ar=d*Math.PI/180,co=Math.cos(ar),si=Math.sin(ar);
+  for(const s of g.sn){const dx=(s.x-g.c[0])*F,dy=(s.y-g.c[1])*F;
+    s.L.x=Math.round((g.c[0]+dx*co-dy*si+tx)*2)/2;s.L.y=Math.round((g.c[1]+dx*si+dy*co+ty)*2)/2;s.L.sx=r2(s.sx*F);s.L.sy=r2(s.sy*F);s.L.r=r2(nrm(s.r+d))}
+  upd()}
+function longPress(){lp=0;if(pts.size!==1||!lpAt)return;const h=hitAt(lpAt);lpAt=null;if(h<0)return;
+  if(drag&&drag.start){const L=selL();if(L){L.x=drag.start[0];L.y=drag.start[1]}}drag=null;
+  const L=st.layers[h];if(L.lk){toast('Layer is locked');return}
+  if(!chk().length&&selL()&&sel!==h&&!selL().lk)selL()._k=true;L._k=!L._k;sel=h;target='layer';render();refresh();
+  toast(L._k?`Layer ${h+1} checked${chk().length>1?` · ${chk().length} in group`:''}`:`Layer ${h+1} unchecked`)}
+cv.addEventListener('pointerdown',e=>{
+  const{p,k}=vpt(e);pts.set(e.pointerId,p);maxTouch=Math.max(maxTouch,pts.size);try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
+  if(pts.size===2){startGesture();return}if(pts.size>2)return;
+  const hr=(e.pointerType==='mouse'?16:26)*k,ep=[p[0]/PX,p[1]/PX];drag=null;gest=null;
+  if(e.shiftKey){const h=hitAt(p);if(h>=0){if(!chk().length&&selL()&&sel!==h)selL()._k=true;st.layers[h]._k=!st.layers[h]._k;sel=h;target='layer';refresh()}return}
+  if(e.pointerType!=='mouse'||inSim()){lpAt=p;clearTimeout(lp);lp=setTimeout(longPress,520)}
+  if(grp()){const g=groupBox();
+    if(dist(p,g.rot)<hr)drag={t:'grot',sn:snap(),c:g.c,a0:Math.atan2(ep[1]-g.c[1],ep[0]-g.c[0])};
+    else if(g.corners.some(c=>dist(p,c)<hr))drag={t:'gscale',sn:snap(),c:g.c,d0:Math.max(.5,Math.hypot(ep[0]-g.c[0],ep[1]-g.c[1]))};
+    else if(inPoly(p,g.corners))drag={t:'gmove',sn:snap(),p0:ep};
+    else{const h=hitAt(p);if(h<0)return;uncheck();sel=h;target='layer';refresh();drag={t:'move'}}}
+  else{let L=selL();
+    if(L&&!L.lk){const b=boxPts(L);
+      if(dist(p,b.rot)<hr)drag={t:'rot'};
+      else if(b.corners.some(c=>dist(p,c)<hr))drag={t:'scale',sx:L.sx,sy:L.sy,d:Math.max(.5,Math.hypot(...local(L,p)))};
+      else if(inPoly(p,b.corners))drag={t:'move'};}
+    if(!drag){sel=hitAt(p);target='layer';refresh();if(selL())drag={t:'move'}}}
+  if(drag&&drag.t==='move'){const L=selL();drag.ox=L.x-ep[0];drag.oy=L.y-ep[1];drag.start=[L.x,L.y]}
+});
+cv.addEventListener('pointermove',e=>{
+  const{p,k}=vpt(e),ep=[p[0]/PX,p[1]/PX],L=selL(),hr=16*k;
+  if(pts.has(e.pointerId))pts.set(e.pointerId,p);
+  if(gest){if(pts.size>=2)moveGesture();return}
+  if(lpAt&&dist(p,lpAt)>14*k){clearTimeout(lp);lpAt=null}
+  if(!drag){if(e.pointerType==='mouse'){const b=grp()?groupBox():L&&!L.lk?boxPts(L):null;
+    cv.style.cursor=b?(dist(p,b.rot)<hr?'grab':b.corners.some(c=>dist(p,c)<hr)?'nwse-resize':inPoly(p,b.corners)?'move':'crosshair'):'crosshair'}return}
+  if(!pts.has(e.pointerId))return;
+  const t=drag.t;
+  if(t==='move'){L.x=Math.round((ep[0]+drag.ox)*2)/2;L.y=Math.round((ep[1]+drag.oy)*2)/2}
+  else if(t==='rot'){let a=Math.atan2(ep[1]-L.y,ep[0]-L.x)*180/Math.PI+90;a=e.shiftKey||e.pointerType!=='mouse'&&Math.abs(((a%15)+15)%15-7.5)>5.5?Math.round(a/15)*15:Math.round(a);L.r=nrm(a)}
+  else if(t==='scale'){const l=local(L,p);if(link){const f=Math.hypot(...l)/drag.d;L.sx=clamp(r2(drag.sx*f),.05,8);L.sy=clamp(r2(drag.sy*f),.05,8)}
+    else{L.sx=clamp(r2(Math.abs(l[0])/16),.05,8);L.sy=clamp(r2(Math.abs(l[1])/16),.05,8)}}
+  else if(t==='gmove'){const dx=Math.round((ep[0]-drag.p0[0])*2)/2,dy=Math.round((ep[1]-drag.p0[1])*2)/2;for(const s of drag.sn){s.L.x=s.x+dx;s.L.y=s.y+dy}}
+  else if(t==='gscale')gScale(drag.sn,drag.c,Math.hypot(ep[0]-drag.c[0],ep[1]-drag.c[1])/drag.d0);
+  else if(t==='grot'){let d=(Math.atan2(ep[1]-drag.c[1],ep[0]-drag.c[0])-drag.a0)*180/Math.PI;d=e.shiftKey?Math.round(d/15)*15:Math.round(d);gRot(drag.sn,drag.c,d)}
+  upd();
+});
+const endDrag=e=>{pts.delete(e.pointerId);clearTimeout(lp);lpAt=null;
+  if(gest){if(pts.size<2){const real=!gest.none;gest=null;drag=null;if(real)commit()}return}
+  if(drag){drag=null;commit()}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{const G=grp(),L=selL();if(!G&&(!L||L.lk))return;e.preventDefault();
+  if(G){const c=groupBox().c;if(e.shiftKey)gRot(snap(),c,e.deltaY>0?5:-5);else gScale(snap(),c,e.deltaY<0?1.05:1/1.05)}
+  else if(e.shiftKey)L.r=nrm(L.r+(e.deltaY>0?5:-5));else{const f=e.deltaY<0?1.05:1/1.05;L.sx=clamp(r2(L.sx*f),.05,8);L.sy=clamp(r2(L.sy*f),.05,8)}
+  upd();soon()},{passive:false});
+
+// ---------- keyboard (gamepad-style) ----------
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'&&t.type!=='checkbox'))return;
+  if($('picker').classList.contains('open')||$('dlg').classList.contains('open')){if(e.key==='Escape')closeAll();return}
+  const mod=e.ctrlKey||e.metaKey,k=e.key,L=selL(),G=grp();
+  if(mod){const lk=k.toLowerCase();
+    if(lk==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(lk==='y'){e.preventDefault();redo()}
+    else if(lk==='a'&&st.layers.length){e.preventDefault();st.layers.forEach(l=>{l._k=true});refresh()}
+    else if(lk==='c'&&e.shiftKey){e.preventDefault();copyT()}else if(lk==='v'&&e.shiftKey){e.preventDefault();pasteT()}
+    else if(lk==='c'&&(L||G)&&!getSelection().toString()){ops.copy()}else if(lk==='v'&&clip.length){e.preventDefault();ops.paste()}else if(lk==='d'){e.preventDefault();ops.dup()}
+    return}
+  if(t.type==='range'&&k.startsWith('Arrow'))return;
+  if(k==='Escape'&&chk().length){uncheck();return refresh()}
+  if(k==='['||k===']'){if(st.layers.length){sel=clamp((sel<0?0:sel)+(k===']'?1:-1),0,st.layers.length-1);refresh()}return}
+  if(!L&&!G)return;if(!G&&L.lk){if(k==='PageUp'||k==='PageDown'){e.preventDefault();return k==='PageUp'?ops.up():ops.dn()}if(/^(Arrow|Delete|Backspace)|^[qehv+=_-]$/i.test(k)){e.preventDefault();toast('Layer is locked — unlock it to edit')}return}
+  const sh=e.shiftKey,mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
+  if(k==='Delete'||k==='Backspace'){e.preventDefault();return ops.del()}
+  if(k==='PageUp'){e.preventDefault();return ops.up()}if(k==='PageDown'){e.preventDefault();return ops.dn()}
+  const lk=k.toLowerCase(),rd=lk==='q'?-(sh?1:5):lk==='e'?(sh?1:5):0,sf=k==='+'||k==='='?1.05:k==='-'||k==='_'?1/1.05:0;
+  if(G){const c=groupBox().c;
+    if(mv){e.preventDefault();gMove(mv[0]*(sh?4:1),mv[1]*(sh?4:1))}else if(rd)gRot(snap(),c,rd);else if(sf)gScale(snap(),c,sf);
+    else if(lk==='h')gFlip(true);else if(lk==='v')gFlip(false);else return}
+  else{
+    if(mv){e.preventDefault();L.x+=mv[0]*(sh?4:1);L.y+=mv[1]*(sh?4:1)}else if(rd)L.r=nrm(L.r+rd);
+    else if(sf){L.sx=clamp(r2(L.sx*sf),.05,8);L.sy=clamp(r2(L.sy*sf),.05,8)}
+    else if(lk==='h')L.fh=!L.fh;else if(lk==='v')L.fv=!L.fv;else return}
+  upd();soon();
+});
+
+// ---------- shape picker ----------
+let pkMode='add',pkCat='Shapes';
+const CATN={Shapes:'Shapes',Lines:'Lines & patterns',Icons:'16-bit icons',Letters:'Letters & numbers'};
+$('tabs').innerHTML=E.CATS.map(c=>`<button class="btn" data-c="${c}">${CATN[c]}</button>`).join('');
+function fillGrid(){$('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===pkCat));
+  const ids=SHAPES.map((s,i)=>i).filter(i=>SHAPES[i].cat===pkCat);
+  $('grid').innerHTML=ids.map(i=>`<button class="cell" data-s="${i}"><canvas width="24" height="24"></canvas>${SHAPES[i].name}</button>`).join('');
+  $('grid').querySelectorAll('.cell').forEach(b=>shapeThumb(b.querySelector('canvas'),+b.dataset.s))}
+function openPicker(mode){if(mode==='add'&&st.layers.length>=E.MAX_LAYERS)return toast('Layer limit reached (32/32)');
+  pkMode=mode;$('pkTitle').textContent=mode==='add'?'ADD LAYER':'CHANGE SHAPE';fillGrid();$('picker').classList.add('open');$('grid').querySelector('.cell')?.focus()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){pkCat=b.dataset.c;fillGrid()}};
+$('grid').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;const s=+b.dataset.s;closeAll();
+  if(pkMode==='add'){target='layer';uncheck();addLayers([newL(s)])}else{const L=selL();if(L){L.s=s;render();commit()}}};
+$('bAdd').onclick=()=>openPicker('add');$('bShape').onclick=()=>{if(ed())openPicker('replace')};
+
+// ---------- dialogs ----------
+function closeAll(){$('picker').classList.remove('open');$('dlg').classList.remove('open')}
+for(const m of['picker','dlg'])$(m).addEventListener('click',e=>{if(e.target.id===m)closeAll()});
+$('pkClose').onclick=$('dClose').onclick=closeAll;
+function openDlg(title,html){$('dTitle').textContent=title;$('dBody').innerHTML=html;$('dlg').classList.add('open')}
+$('bExport').onclick=()=>{
+  const code=E.encode(st);
+  openDlg('EXPORT CODE',`<p>${st.layers.length} layer${st.layers.length===1?'':'s'} · ${code.length} characters. Save this code anywhere; paste it into Import code to rebuild the emblem exactly.</p>
+  <textarea id="exTa" rows="5" readonly></textarea><p class="err" id="exMsg"></p><button class="btn grn" id="exCopy">Copy code</button> ${navigator.share?'<button class="btn blu" id="exShare">Share…</button>':''}`);
+  const ta=$('exTa');ta.value=code;ta.focus();ta.select();
+  $('exCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('exMsg').style.color='#9ff0b4';$('exMsg').textContent='Copied to clipboard.'}
+    catch(e){ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}$('exMsg').style.color=ok?'#9ff0b4':'';$('exMsg').textContent=ok?'Copied to clipboard.':'Copy was blocked here — the code is selected, press Ctrl+C.'}};
+  if($('exShare'))$('exShare').onclick=async()=>{try{await navigator.share({title:'Pixel Shuffle emblem',text:code})}catch(err){if(err.name!=='AbortError'){$('exMsg').style.color='';$('exMsg').textContent='Sharing isn\'t allowed in this viewer — use Copy code.'}}};
+};
+$('bImport').onclick=()=>{
+  openDlg('IMPORT CODE',`<p>Paste an emblem code (starts with <b>PSE1-</b>). This replaces the current emblem; Undo brings it back.</p>
+  <textarea id="imTa" rows="5" placeholder="PSE1-..."></textarea><p class="err" id="imMsg"></p><button class="btn blu" id="imGo">Load emblem</button>`);
+  $('imTa').focus();
+  $('imGo').onclick=()=>{try{const s=E.decode($('imTa').value);st=s;sel=s.layers.length-1;target='layer';render();commit();closeAll();toast(`Emblem loaded · ${s.layers.length} layers`)}catch(err){$('imMsg').textContent=err.message}};
+};
+$('bPng').onclick=()=>{
+  const mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(off,0,0,n,n);return c.toDataURL('image/png')};
+  octx.putImageData(new ImageData(last.data,RES,RES),0,0);const a=mk(256),b=mk(64);
+  openDlg('SAVE PNG',`<div class="pngs"><figure style="margin:0"><img src="${a}" width="256" height="256" alt="Emblem at 4x"><a href="${a}" download="emblem-256.png">Download 256×256</a></figure>
+  <figure style="margin:0"><img src="${b}" width="64" height="64" alt="Emblem at 1x"><a href="${b}" download="emblem-64.png">Download 64×64</a></figure></div>
+  ${navigator.share?'<p style="margin-top:12px"><button class="btn grn" id="pngShare">Share / Save to Photos (256 px)</button></p>':''}
+  <p style="margin-top:12px;color:var(--dim)" id="pngMsg">If the download link is blocked in this viewer, right-click (or long-press) an image and save it.</p>`);
+  if($('pngShare'))$('pngShare').onclick=async()=>{try{const bl=await (await fetch(a)).blob();await navigator.share({files:[new File([bl],'emblem-256.png',{type:'image/png'})]})}
+    catch(err){if(err.name!=='AbortError')$('pngMsg').textContent='Sharing isn\'t allowed in this viewer — long-press the image and choose Save to Photos.'}};
+};
+$('bUndo').onclick=undo;$('bRedo').onclick=redo;
+$('bGrid').onclick=()=>{grid=!grid;$('bGrid').classList.toggle('on',grid);draw()};
+$('bClear').onclick=()=>{if(!st.layers.length&&st.bg==null)return;st={bg:null,layers:[]};sel=-1;render();commit();toast('Cleared — Undo restores it')};
+
+// ---------- phone layout (iPhone landscape) ----------
+const html=document.documentElement;
+const MOV=[['cv','mCanvas'],['bAdd','mLayTop'],['allWrap','mLayTop'],['llist','mLayList'],['layerActs','mLayActs'],
+  ['lockNote','mEdit'],['tfUI','mEdit'],['grpUI','mEdit'],['shRow','mStyle'],['styleBox','mStyle'],['colorBox','mColor']];
+const homes=MOV.map(([id,to])=>{const el=$(id),ph=document.createComment(id);el.parentNode.insertBefore(ph,el);return{el,ph,to:$(to)}});
+const NUMS=['nX','nY','nW','nH','nR','gX','gY','gS','gR'];
+let phone=null;
+const simOn=false,inSim=()=>true;/* in Pixel Shuffle: always the phone layout; mouse acts like a finger (long-press works) */
+const wantPhone=()=>true;
+function applyMode(force){
+  const p=wantPhone();
+  if(p===phone&&force!==true)return;phone=p;html.classList.toggle('phone',p);
+  for(const h of homes)p?h.to.appendChild(h.el):h.ph.parentNode.insertBefore(h.el,h.ph.nextSibling);
+  for(const id of NUMS){const n=$(id);n.readOnly=p;n.inputMode=p?'none':'decimal'}
+  if(!p)closeNp();draw();buildList();sync();
+}
+// short labels + −/+ steppers on the transform rows
+const STEP={X:.5,Y:.5,W:.05,H:.05,R:1};
+for(const[id,short]of[['X','X'],['Y','Y'],['W','W'],['H','H'],['R','Rot']]){
+  const row=$('i'+id).parentElement;row.querySelector('label').dataset.s=short;
+  const mk=(t,dir)=>{const b=document.createElement('button');b.className='btn mstep';b.textContent=t;b.setAttribute('aria-label',(dir<0?'Decrease ':'Increase ')+short);
+    let tm=0,iv=0;const go=()=>{const L=selL();if(!L)return;const k={X:'x',Y:'y',W:'sx',H:'sy',R:'r'}[id];setProp(id,L[k]+dir*STEP[id]);upd()};
+    const stop=()=>{clearTimeout(tm);clearInterval(iv);if(tm||iv){tm=iv=0;commit()}};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();if(!ed())return;go();tm=setTimeout(()=>{iv=setInterval(go,70)},380)});
+    b.addEventListener('pointerup',stop);b.addEventListener('pointerleave',stop);b.addEventListener('pointercancel',stop);return b};
+  row.insertBefore(mk('−',-1),$('i'+id));row.appendChild(mk('+',1));
+}
+// tabs
+$('mTabs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;closeNp();closeMenu();
+  $('mTabs').querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.mpane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))};
+function mSync(){
+  const L=selL(),G=grp();$('mTabLay').textContent=`Layers ${st.layers.length}`;
+  $('mNoSel').style.display=L||G?'none':'';$('mNoSel2').style.display=L&&!G?'none':'';
+  if(G)$('mNoSel2').textContent='Group mode: Style buttons apply to every checked layer.';else $('mNoSel2').textContent='Select a layer to change its shape, style and opacity.';
+  $('styleBox').style.display=L||G?'':'none';
+  $('mUndo').disabled=$('bUndo').disabled;$('mRedo').disabled=$('bRedo').disabled;$('mGrid').classList.toggle('on',grid);$('mExp').disabled=!st.layers.length&&st.bg==null;
+}
+$('mUndo').onclick=undo;$('mRedo').onclick=redo;$('mGrid').onclick=()=>$('bGrid').click();
+$('mExp').onclick=()=>$('bExport').click();$('mImp').onclick=()=>$('bImport').click();
+// menu
+const closeMenu=()=>$('mMenuBox').classList.remove('open');
+let clrArm=0;
+$('mMenu').onclick=()=>{closeNp();$('mMenuBox').classList.toggle('open');$('mmClear').textContent='Clear all';clrArm=0};
+$('mmX').onclick=closeMenu;
+$('mmPng').onclick=()=>{closeMenu();$('bPng').click()};
+$('mmClear').onclick=()=>{if(!clrArm){clrArm=1;$('mmClear').textContent='Tap again to clear everything';setTimeout(()=>{clrArm=0;$('mmClear').textContent='Clear all'},3000);return}
+  clrArm=0;closeMenu();$('bClear').click()};
+$('mmHelp').onclick=()=>{closeMenu();openDlg('CONTROLS',`<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px">
+  <b>Tap shape</b><span>select it (locked layers are skipped)</span><b>Drag</b><span>move · corner squares resize · green knob rotates</span>
+  <b>Pinch</b><span>scale the layer, or the whole group</span><b>Twist</b><span>rotate with two fingers</span>
+  <b>Long-press</b><span>check / uncheck a shape for group edits</span><b>Value boxes</b><span>tap to type on the number pad</span>
+  <b>− / +</b><span>nudge; hold to repeat</span><b>Layers tab</b><span>⠿ drag to reorder · lock box · check box</span>
+  <b>⇪ / ⇩</b><span>export / import emblem codes</span></div>`)};
+// number pad
+let np=null;const NPSTEP={nX:.5,nY:.5,nW:.05,nH:.05,nR:1,gX:.5,gY:.5,gS:5,gR:15};
+const NPNAME={nX:'MOVE X',nY:'MOVE Y',nW:'WIDTH',nH:'HEIGHT',nR:'ROTATE',gX:'GROUP CENTER X',gY:'GROUP CENTER Y',gS:'GROUP SCALE %',gR:'GROUP ROTATE BY °'};
+let numClip='';
+$('npK').innerHTML=['7','8','9','⌫','4','5','6','−step','1','2','3','+step','±','0','.','Done'].map(k=>`<button class="btn${k==='Done'?' grn':''}${k.length>2?' sm':''}" data-k="${k}">${k==='−step'?'− step':k==='+step'?'+ step':k}</button>`).join('');
+function npShow(){$('npD').textContent=np.s===''?'0':np.s}
+function npLive(){if(np.live&&np.s!==''&&isFinite(+np.s)){np.el.value=np.s;np.el.dispatchEvent(new Event('input'))}}
+function openNp(el){if(!phone)return;if(el.id[0]==='n'&&!ed())return;closeMenu();
+  np={el,orig:el.value,s:String(el.value),fresh:true,live:el.id[0]==='n'};$('npT').textContent=NPNAME[el.id]+(selL()&&el.id[0]==='n'?` · LAYER ${sel+1}`:'');npShow();$('numpad').classList.add('open')}
+function closeNp(){$('numpad').classList.remove('open');np=null}
+for(const id of NUMS)$(id).addEventListener('click',e=>{if(phone){e.preventDefault();$(id).blur();openNp($(id))}});
+$('npK').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!np)return;const k=b.dataset.k;
+  if(k==='Done'){const v=np.s;const el=np.el;closeNp();if(v!==''&&isFinite(+v)){el.value=v;el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'))}sync();return}
+  if(k==='⌫'){np.s=np.fresh?'':np.s.slice(0,-1);np.fresh=false}
+  else if(k==='±'){np.s=np.s.startsWith('-')?np.s.slice(1):'-'+(np.s||'0');np.fresh=false}
+  else if(k==='−step'||k==='+step'){np.s=String(r2((+np.s||0)+(k[0]==='+'?1:-1)*NPSTEP[np.el.id]));np.fresh=false}
+  else{if(np.fresh){np.s='';np.fresh=false}if(k==='.'&&np.s.includes('.'))return;if(np.s.replace(/[-.]/g,'').length>=7)return;np.s=(np.s==='0'&&k!=='.')?k:np.s+k}
+  npShow();npLive()};
+$('npX').onclick=()=>{if(!np)return;const el=np.el,o=np.orig;closeNp();if(el.id[0]==='n'){el.value=o;el.dispatchEvent(new Event('input'))}sync()};
+$('npCopy').onclick=async()=>{if(!np)return;numClip=np.s;try{await navigator.clipboard.writeText(np.s)}catch(_){}toast(`Copied ${np.s}`)};
+$('npPaste').onclick=async()=>{if(!np)return;let t=numClip;try{const c=await navigator.clipboard.readText();if(c&&isFinite(parseFloat(c)))t=c}catch(_){}
+  const v=parseFloat(String(t).replace(/[^0-9.\-]/g,''));if(!isFinite(v))return toast('Nothing to paste — copy a number first');np.s=String(v);np.fresh=false;npShow();npLive()};
+addEventListener('resize',applyMode);addEventListener('orientationchange',()=>setTimeout(applyMode,120));addEventListener('hashchange',applyMode);
+document.addEventListener('gesturestart',e=>{if(phone)e.preventDefault()});
+
+// ---------- emblem library: many saved emblems, each stored as its PSE1- code ----------
+const LKEY='pixelShuffleLibrary',STARTERS=[["Magical Girl", "PSE1-AQAAAB4AAIAAgAHzAfMAAH7OAAIAgACAAfMB8wAAWh8AFAA0AEQAMwAzAABiXwARAMwAQAA4ADgAAH__ABEA3ABkACEAIQAAf_8AHAAwALAAbADaAHhlVyIcANAAsABsANoNmGVXIgAAgAB8ATMBMwAAZVcgBwCAAKgA7ACfAABlVxAdAIAAmADIAMgAAFdfEAMAgAB8AOYAwAAAZVcgCQBkAH4AOABNBwhlVwAJAHwAggA9AFwHOmVXAAkAlgB-ADgATQbWZVcACQBUAIgALgBzB55lVwAJAKwAiAAuAHMGcmVXAAAAagCcADMAQwAAf_8AAACWAJwAMwBDAAB__wAAAGoAngAmADgAAGnGAAAAlgCeACYAOAAAacYAAABoAJgAEgAUAAB__wAAAJQAmAASABQAAH__ACEAagCOAD0ATQ3UEEIAIQCWAI4APQBNADwQQgAPAFoAsAApAB8AAEGfCA8ApgCwACkAHwAAQZ8IAwCAALYAHwAfAAAglAIJAGgANABSAFIDhBi6IAkAmAA0AFIAUgqMGLogAACAADQAJAAkAAAYuiCa"], ["Skull & Swords", "PSE1-AQAAAAsdAIAAgAHmAeYAABylIB0AgACAAZ8BnwAAMSkAMACAAIABwAHAAcJzOCAwAIAAgAHAAcAMTnM4IAAAZgBqACQAJAAAEJ8AAACaAGoAJAAkAAAQnwApAIAAdADmAOYAAGe-IB4AgADQAVoAjQAAEHYgEABUANAAQwBDAABnvgAQAIAA0ABDAEMAAGe-ABAArADQAEMAQwAAZ74AFQ"], ["Thunder Bulls", "PSE1-AQAAAAkNAIAAgAHzAfMBLBhjEA0AgACAAbgBuAEsEHQgEwCAAIABZgFmAAAZGgQrADQAkACNAI0AAA8fECsAzACQAI0AjQAADx8RNACAAIQBGgEaAABv3yAAAGgAkgAaABoAAA8fAAAAmACSABoAGgAADx8AIQCAANAAnwBzAAAPHxDn"], ["Gridiron Kings", "PSE1-AQAAAAgOAIAAgAHzAfMA4TiiEA4AgACAAbMBswDhYYUgNgCAAIgBQAFAAAAPHwQxAIAAkAEAAQAAABEwICoAgAA4AMAAmgAADx8gEAAwAIAAMwAzAAB__wAQANAAgAAzADMAAH__ACUAgADIAOYAWgAAf_8Gmg"], ["Phoenix", "PSE1-AQAAAAgAAIAAgAHzAfMAACBEABMAgACAAdoB2gAACd8QAACAAIABWgFaAAAbPwQzAEAAdADIAMgAABEeIDMAwAB0AMgAyAAAER4hLACAAJAAwADAAAAKnyAcAIAAoAAzAFIAAFPfABAAgAAsAE0ATQAAf_8QYw"]];
+let lib={items:[],team:null,cur:null},libSel=null,libView='grid',libArg=null,delArm=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const curItem=()=>lib.items.find(i=>i.id===lib.cur)||null,itemById=id=>lib.items.find(i=>i.id===id)||null;
+const codeNow=()=>E.encode(st);
+function isDirty(){const it=curItem();return it?it.code!==codeNow():(st.layers.length>0||st.bg!=null)}
+function libSave(){try{localStorage.setItem(LKEY,JSON.stringify(lib));try{parent.PS_onEmblemLib&&parent.PS_onEmblemLib()}catch(_){}return true}catch(_){toast('Library could not be saved — storage is full or blocked');return false}}
+function libLoad(){let s=null;try{s=JSON.parse(localStorage.getItem(LKEY))}catch(_){}
+  if(s&&Array.isArray(s.items)){lib=s;if(!curItem())lib.cur=null;return}
+  // first run: keep whatever is on the canvas, then add the starter emblems
+  lib={items:[],team:null,cur:null};
+  if(saved&&st.layers.length){const it={id:uid(),name:'My emblem',code:codeNow(),t:Date.now()};lib.items.push(it);lib.cur=it.id}
+  for(const[n,c]of STARTERS)lib.items.push({id:uid(),name:n,code:c,t:Date.now()-1000});libSave()}
+function nextName(base='Emblem'){let n=lib.items.length+1;while(lib.items.some(i=>i.name===`${base} ${n}`))n++;return`${base} ${n}`}
+const fmtT=t=>{const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})};
+function libSync(){const it=curItem(),d=isDirty();
+  const t=it?`Editing <b>${esc(it.name)}</b>${lib.team===it.id?' ★ team logo':''}${d?' · <span class="dirty">unsaved changes</span>':' · saved'}`:`<b>Unsaved emblem</b>${d?' · <span class="dirty">not in library yet</span>':''}`;
+  $('libName').innerHTML=t;$('mmName').innerHTML=t;$('bSave').classList.toggle('yel',d)}
+function saveCurrent(){const it=curItem();if(!it)return saveAsNew(nextName());it.code=codeNow();it.t=Date.now();libSave();libSync();toast(`Saved “${it.name}”`);return it}
+function saveAsNew(name){const it={id:uid(),name:(name||nextName()).slice(0,28),code:codeNow(),t:Date.now()};lib.items.unshift(it);lib.cur=it.id;libSave();libSync();toast(`Saved “${it.name}” to the library`);return it}
+function loadItem(it){let s;try{s=E.decode(it.code)}catch(e){return libMsg(e.message,true)}
+  st=s;sel=s.layers.length-1;lib.cur=it.id;libSave();target='layer';render();commit();closeAll();toast(`Editing “${it.name}”`)}
+function newEmblem(){st={bg:null,layers:[]};sel=-1;lib.cur=null;libSave();render();commit();closeAll();toast('New blank emblem — Save to add it to the library')}
+function guard(next,label){if(!isDirty())return next();libView='confirm';libArg={next,label};libRender()}
+function libMsg(t,bad){const m=$('libMsg');if(m){m.textContent=t;m.classList.toggle('bad',!!bad)}}
+function thumbCode(cv2,code){try{const r=E.renderEmblem(E.decode(code)),x=cv2.getContext('2d');octx.putImageData(new ImageData(r.data,RES,RES),0,0);cv2.width=cv2.height=64;
+  const c2=cv2.getContext('2d');for(let i=0;i<8;i++)for(let j=0;j<8;j++){c2.fillStyle=(i+j)%2?'#2b2939':'#373449';c2.fillRect(i*8,j*8,8,8)}c2.drawImage(off,0,0)}catch(_){}}
+function libRender(){
+  const it=curItem(),d=isDirty(),B=(a,t,c='',x='')=>`<button class="btn ${c}" data-a="${a}"${x}>${t}</button>`;let h='';
+  if(libView==='grid'){
+    h+=`<div class="libtop"><div class="who">${it?`Editing <b>${esc(it.name)}</b>${d?' · <span style="color:var(--yel)">unsaved changes</span>':' · saved'}`:`<b>Unsaved emblem</b>${d?' · not in library yet':''}`}</div>
+      ${B('save',it?'Save':'Save to library','grn')}${B('saveas','Save as copy')}${B('new','+ New emblem','yel')}</div>`;
+    const s=itemById(libSel);
+    if(s){h+=`<div class="libact"><div class="ttl">${esc(s.name)}${lib.team===s.id?' · ★ team logo':''}</div>
+      ${B('edit',s.id===lib.cur?'Reload saved':'Edit','blu')}${B('team',lib.team===s.id?'★ Team logo':'Use as team logo',lib.team===s.id?'on':'')}${B('rename','Rename')}${B('dup','Duplicate')}${B('share','Share code')}${B('del','Delete','red')}</div>`}
+    h+=lib.items.length?`<div class="lib">${lib.items.map(i=>`<button class="tile${i.id===libSel?' sel':''}" data-id="${i.id}">${lib.team===i.id?'<span class="bdg">★ TEAM</span>':''}${i.id===lib.cur?'<span class="bdg ed">EDITING</span>':''}<canvas width="64" height="64"></canvas><span class="nm2">${esc(i.name)}</span><span class="meta">${fmtT(i.t)}</span></button>`).join('')}</div>`
+      :'<p style="color:var(--dim)">No saved emblems yet. Press Save to library to add the one you\'re editing.</p>';
+    h+=`<div class="libfoot">${B('exportall','Export all')}${B('importall','Import codes')}<span style="color:var(--dim);font-size:13px">${lib.items.length} saved · stored in this browser</span></div><p class="libmsg" id="libMsg"></p>`;
+  }else if(libView==='name'||libView==='rename'){
+    const cur=libView==='rename'?itemById(libArg).name:libArg;
+    h+=`<p>${libView==='rename'?'New name for this emblem:':'Name for the new library entry:'}</p><p><input class="txt" id="libIn" maxlength="28" value="${esc(cur)}" aria-label="Emblem name"></p>
+      <div class="libfoot">${B('nameok',libView==='rename'?'Rename':'Save','grn')}${B('back','Cancel')}</div><p class="libmsg" id="libMsg"></p>`;
+  }else if(libView==='confirm'){
+    h+=`<p>“${esc(it?it.name:'Unsaved emblem')}” has unsaved changes. Save them before you ${esc(libArg.label)}?</p>
+      <div class="libfoot">${B('cfsave',it?'Save & continue':'Save to library & continue','grn')}${B('cfdrop','Discard changes','red')}${B('back','Cancel')}</div>`;
+  }else if(libView==='code'){
+    const s=itemById(libArg);
+    h+=`<p><b>${esc(s.name)}</b> · ${s.code.length} characters</p><textarea id="libTa" rows="5" readonly>${esc(s.code)}</textarea>
+      <div class="libfoot" style="margin-top:8px">${B('copy','Copy code','grn')}${navigator.share?B('sharego','Share…','blu'):''}${B('back','Back')}</div><p class="libmsg" id="libMsg"></p>`;
+  }else if(libView==='export'){
+    const all=lib.items.map(i=>`${i.name.replace(/\|/g,'/')} | ${i.code}`).join('\n');
+    h+=`<p>Every saved emblem, one per line (name | code). Paste it into Notes or a message as a backup; Import codes brings them back.</p><textarea id="libTa" rows="8" readonly>${esc(all)}</textarea>
+      <div class="libfoot" style="margin-top:8px">${B('copy','Copy all','grn')}${navigator.share?B('sharego','Share…','blu'):''}${B('back','Back')}</div><p class="libmsg" id="libMsg"></p>`;
+  }else if(libView==='import'){
+    h+=`<p>Paste one or more emblem codes, one per line. “Name | PSE1-…” lines keep their names. Each valid code is added as a new library entry.</p>
+      <textarea id="libTa" rows="7" placeholder="Thunder Bulls | PSE1-…"></textarea><div class="libfoot" style="margin-top:8px">${B('impgo','Add to library','blu')}${B('back','Back')}</div><p class="libmsg" id="libMsg"></p>`;
+  }
+  $('dTitle').textContent='EMBLEM LIBRARY';$('dBody').innerHTML=h;$('dlg').classList.add('open');
+  $('dBody').querySelectorAll('.tile').forEach(t=>thumbCode(t.querySelector('canvas'),itemById(t.dataset.id).code));
+  const inp=$('libIn');if(inp){inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter')$('dBody').querySelector('[data-a=nameok]').click()}}
+}
+function openLib(){libView='grid';delArm=0;if(!itemById(libSel))libSel=lib.cur;closeNp();closeMenu();libRender()}
+$('dBody').addEventListener('click',async e=>{
+  const tile=e.target.closest('.tile');if(tile){libSel=tile.dataset.id;delArm=0;return libRender()}
+  const b=e.target.closest('[data-a]');if(!b||!$('dTitle').textContent.startsWith('EMBLEM LIBRARY'))return;const a=b.dataset.a,s=itemById(libSel);
+  if(a==='back'){libView='grid';return libRender()}
+  if(a==='save'){if(curItem()){saveCurrent();return libRender()}libView='name';libArg=nextName();return libRender()}
+  if(a==='saveas'){libView='name';libArg=(curItem()?curItem().name+' copy':nextName()).slice(0,28);return libRender()}
+  if(a==='new')return guard(newEmblem,'start a new emblem');
+  if(a==='nameok'){const v=($('libIn').value||'').trim().slice(0,28);if(!v)return libMsg('Type a name first',true);
+    if(libView==='rename'){const it=itemById(libArg);it.name=v;libSave();libSync()}else{const it=saveAsNew(v);libSel=it.id}libView='grid';return libRender()}
+  if(a==='cfsave'){const nx=libArg.next;if(curItem())saveCurrent();else saveAsNew(nextName());libView='grid';return nx()}
+  if(a==='cfdrop'){const nx=libArg.next;libView='grid';return nx()}
+  if(a==='exportall'){libView='export';return libRender()}
+  if(a==='importall'){libView='import';return libRender()}
+  if(a==='copy'){const t=$('libTa').value;try{await navigator.clipboard.writeText(t);libMsg('Copied')}catch(_){$('libTa').select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}libMsg(ok?'Copied':'Copying was blocked here — the text is selected, copy it manually.',!ok)}return}
+  if(a==='sharego'){try{await navigator.share({title:'Pixel Shuffle emblems',text:$('libTa').value})}catch(err){if(err.name!=='AbortError')libMsg('Sharing isn\'t allowed in this viewer — use Copy.',true)}return}
+  if(a==='impgo'){let ok=0,bad=0;for(const line of $('libTa').value.split(/\n+/)){const m=line.match(/PSE1-[A-Za-z0-9_-]+/);if(!m)continue;
+      try{E.decode(m[0]);const nm=(line.includes('|')?line.split('|')[0].trim():'')||nextName('Imported');lib.items.push({id:uid(),name:nm.slice(0,28),code:m[0],t:Date.now()});ok++}catch(_){bad++}}
+    if(!ok&&!bad)return libMsg('No PSE1- codes found in that text',true);libSave();libView='grid';libRender();return libMsg(`Added ${ok} emblem${ok===1?'':'s'}${bad?` · ${bad} code${bad===1?'':'s'} could not be read`:''}`,!ok)}
+  if(!s)return;
+  if(a==='edit')return guard(()=>loadItem(s),`open “${s.name}”`);
+  if(a==='team'){lib.team=lib.team===s.id?null:s.id;libSave();libSync();libRender();return libMsg(lib.team?`“${s.name}” is now your team logo`:'Team logo cleared')}
+  if(a==='rename'){libView='rename';libArg=s.id;return libRender()}
+  if(a==='dup'){const c={id:uid(),name:(s.name+' copy').slice(0,28),code:s.code,t:Date.now()};lib.items.splice(lib.items.indexOf(s)+1,0,c);libSel=c.id;libSave();libRender();return libMsg(`Duplicated “${s.name}”`)}
+  if(a==='share'){libView='code';libArg=s.id;return libRender()}
+  if(a==='del'){if(!delArm){delArm=1;b.textContent='Tap again to delete';setTimeout(()=>{delArm=0},3000);return}
+    delArm=0;lib.items=lib.items.filter(i=>i!==s);if(lib.team===s.id)lib.team=null;if(lib.cur===s.id)lib.cur=null;libSel=null;libSave();libSync();libRender();return libMsg(`Deleted “${s.name}”`)}
+});
+$('bLib').onclick=openLib;$('mmLib').onclick=openLib;
+$('bSave').onclick=()=>{if(curItem())saveCurrent();else{openLib();libView='name';libArg=nextName();libRender()}};
+$('mmSave').onclick=()=>{closeMenu();$('bSave').click()};
+/* Pixel Shuffle: make the emblem on the canvas the team logo, and go back to the game */
+$('mmTeam').onclick=()=>{closeMenu();const it=curItem()?saveCurrent():saveAsNew(nextName('Team logo'));lib.team=it.id;libSave();libSync();toast(`“${it.name}” is now your team logo`)};
+$('mBack').onclick=()=>{closeNp();closeMenu();const it=curItem();if(it&&lib.team===it.id&&isDirty())saveCurrent();try{parent.PS_closeEmblemEditor()}catch(_){history.back()}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('bSave').click()}});
+
+// ---------- start: saved emblem, else sample ----------
+let saved=null;try{saved=localStorage.getItem('pixelShuffleEmblem')}catch(e){}
+try{const s=JSON.parse(saved);if(s&&Array.isArray(s.layers))st=s}catch(e){}
+if(!saved){const N=n=>SHAPES.findIndex(s=>s.name===n),Y=c15(31,24,3),B=c15(4,7,20);
+  st={bg:null,layers:[
+    {...newL(N('Circle')),sx:1.85,sy:1.85,c:B,st:2},
+    {...newL(N('Thin ring')),sx:1.85,sy:1.85,c:Y,st:1},
+    {...newL(N('Burst')),sx:1.15,sy:1.15,c:c15(26,6,6),st:1},
+    {...newL(N('Bolt')),sx:1.05,sy:1.05,c:Y,st:2},
+    {...newL(N('Star')),x:12,y:44,sx:.32,sy:.32,c:c15(31,31,31)},
+    {...newL(N('Star')),x:52,y:44,sx:.32,sy:.32,c:c15(31,31,31)}]};}
+libLoad();sel=st.layers.length-1;render();applyMode();commit();
+}
+</script>
+</template>
 <div class="zoom" id="zoom" role="dialog" aria-label="Card close-up"><div class="zc" id="zc"></div><div class="zh">Tap anywhere to close</div></div>
 <div class="modal" id="mFirst" role="dialog" aria-modal="true" aria-labelledby="hFirst"><div class="box">
   <h2 id="hFirst">Welcome, Coach!</h2>
@@ -879,7 +1832,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div>
       <label class="f" for="tName">Team name</label>
       <input type="text" id="tName" maxlength="16" placeholder="e.g. Night Owls" autocomplete="off">
-      <label class="f">Logo</label><div class="logos" id="tLogos"></div>
+      <label class="f">Team logo</label><div class="logos" id="tLogos"></div><p class="tlhint">Pick an emblem or make your own. Tap your logo in the main menu any time to edit it.</p>
       <label class="f">Main color</label><div class="swatches" id="tC1"></div>
       <label class="f">Trim color</label><div class="swatches" id="tC2"></div>
     </div>
@@ -950,6 +1903,153 @@ window.openSim=openSim;
 }
 
 </script>
+<!-- ===== EmblemCore from the emblem editor (unchanged: shapes, renderer, PSE1- codes) ===== -->
+<script id="core">
+var EmblemCore=(function(){
+const RES=64, MAX_LAYERS=32, OPS=[1,.75,.5,.25], STYLES=['Flat','Outline','Shaded'];
+const c15=(r,g,b)=>(r&31)|((g&31)<<5)|((b&31)<<10);
+const rgb5=c=>[c&31,(c>>5)&31,(c>>10)&31];
+const to8=v=>Math.round(v*255/31);
+function shades(c){const b=rgb5(c),m=f=>b.map(f);return[null,b,m(v=>Math.min(31,Math.round(v+(31-v)*.45))),m(v=>Math.round(v*.6)),m(v=>Math.round(v*.28))]}
+
+function pip(p,u,v){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)c=!c}return c}
+const P=pts=>(u,v)=>pip(pts,u,v);
+const ngon=n=>Array.from({length:n},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[Math.cos(a),Math.sin(a)]});
+const star=(n,ri)=>Array.from({length:n*2},(_,i)=>{const a=-Math.PI/2+i*Math.PI/n,r=i%2?ri:1;return[Math.cos(a)*r,Math.sin(a)*r]});
+function BM(rows){const w=rows[0].length,h=rows.length,m=Math.max(w,h),ax=w/m,ay=h/m;
+  return(u,v)=>{const x=(u/ax+1)/2*w,y=(v/ay+1)/2*h;if(x<0||y<0||x>=w||y>=h)return false;return rows[y|0][x|0]==='#'}}
+
+const SHAPES=[];const add=(name,cat,f)=>SHAPES.push({name,cat,f});
+const r2=(u,v)=>u*u+v*v;
+// --- Shapes (IDs are their order; never reorder, only append) ---
+add('Circle','Shapes',(u,v)=>r2(u,v)<=1);
+add('Ring','Shapes',(u,v)=>{const d=r2(u,v);return d<=1&&d>=.38});
+add('Thin ring','Shapes',(u,v)=>{const d=r2(u,v);return d<=1&&d>=.68});
+add('Half circle','Shapes',(u,v)=>r2(u,v)<=1&&v<=0);
+add('Quarter circle','Shapes',(u,v)=>(u+1)**2+(v-1)**2<=4);
+add('Square','Shapes',()=>true);
+add('Square frame','Shapes',(u,v)=>Math.abs(u)>.62||Math.abs(v)>.62);
+add('Rounded square','Shapes',(u,v)=>u**4+v**4<=1);
+add('Rectangle','Shapes',(u,v)=>Math.abs(v)<=.55);
+add('Triangle','Shapes',P([[0,-1],[1,1],[-1,1]]));
+add('Right triangle','Shapes',P([[-1,-1],[1,1],[-1,1]]));
+add('Diamond','Shapes',(u,v)=>Math.abs(u)+Math.abs(v)<=1);
+add('Pentagon','Shapes',P(ngon(5)));
+add('Hexagon','Shapes',P(ngon(6)));
+add('Octagon','Shapes',P(ngon(8)));
+add('Oval','Shapes',(u,v)=>u*u+(v/.62)**2<=1);
+add('Star','Shapes',P(star(5,.42)));
+add('4-point star','Shapes',P(star(4,.3)));
+add('6-point star','Shapes',P(star(6,.55)));
+add('Burst','Shapes',P(star(12,.72)));
+add('Heart','Shapes',(u,v)=>{const x=u*1.14,y=-v*1.13+.12;return(x*x+y*y-1)**3-x*x*y*y*y<=0});
+add('Crescent','Shapes',(u,v)=>r2(u,v)<=1&&(u-.42)**2+(v+.12)**2>.68);
+add('Plus','Shapes',(u,v)=>Math.abs(u)<=.33||Math.abs(v)<=.33);
+add('Cross X','Shapes',(u,v)=>{const a=Math.abs(u+v)/1.414,b=Math.abs(u-v)/1.414;return a<=.24||b<=.24});
+add('Arrow','Shapes',(u,v)=>(u<=.1&&Math.abs(v)<=.3)||(u>=.1&&Math.abs(v)<=.95*(1-u)/.9));
+add('Chevron','Shapes',(u,v)=>{const e=.8-.8*Math.abs(v);return u<=e&&u>=e-.62});
+add('Trapezoid','Shapes',(u,v)=>Math.abs(v)<=.6&&Math.abs(u)<=.55+.45*(v+.6)/1.2);
+add('Parallelogram','Shapes',(u,v)=>Math.abs(v)<=.6&&Math.abs(u+v*.6)<=.62);
+add('Teardrop','Shapes',(u,v)=>u*u+(v-.35)**2<=.4225||(v<=.35&&v>=-1&&Math.abs(u)<=.55*(v+1)/1.35));
+add('Shield','Shapes',(u,v)=>{const t=Math.abs(u)/.85;if(t>1||v<-.92+.12*t*t)return false;if(v<=.1)return true;const k=(v-.1)/.9;return k<=1&&Math.abs(u)<=.85*(1-k*k)});
+add('Banner','Shapes',(u,v)=>Math.abs(v)<=.42&&(1-Math.abs(u))>=.28*(1-Math.abs(v)/.42));
+add('Gear','Shapes',(u,v)=>{const d=Math.sqrt(r2(u,v));if(d<.3)return false;if(d<=.74)return true;const a=(Math.atan2(v,u)/(2*Math.PI)*8+8.25)%1;return d<=1&&a<.5});
+add('Lens','Shapes',(u,v)=>u*u+(v+.533)**2<=1.284&&u*u+(v-.533)**2<=1.284);
+// Lines & patterns
+add('Bar','Lines',(u,v)=>Math.abs(v)<=.2);
+add('Thin line','Lines',(u,v)=>Math.abs(v)<=.09);
+add('Slash','Lines',(u,v)=>Math.abs(u-v*.5)<=.16);
+add('Spike','Lines',P([[0,-1],[.3,1],[-.3,1]]));
+add('Arc','Lines',(u,v)=>{const d=r2(u,v);return d<=1&&d>=.55&&v<=0});
+add('Stripes','Lines',(u,v)=>Math.floor((v+1)/.4)%2===0);
+add('Checker','Lines',(u,v)=>(Math.floor((u+1)*2)+Math.floor((v+1)*2))%2===0);
+add('Corner','Lines',(u,v)=>u<=-.55||v>=.55);
+// 16-bit icons
+const I=(n,rows)=>add(n,'Icons',BM(rows));
+I('Skull',['....########....','..############..','.##############.','.##############.','################','###...####...###','##.....##.....##','##.....##.....##','###...####...###','#######..#######','.######..######.','..############..','...##########...','...#.#.##.#.#...','...##########...','................']);
+I('Crown',['................','................','#......##......#','##.....##.....##','###...####...###','####..####..####','################','################','##.##.####.##.##','################','################','................','.##############.','.##############.','................','................']);
+I('Bolt',['................','........#####...','.......#####....','......#####.....','.....#####......','....#####.......','...###########..','..###########...','.......#####....','......#####.....','.....#####......','....####........','...###..........','..##............','.#..............','................']);
+I('Flame',['........#.......','.......##.......','.......###......','......####......','..#...#####..#..','..##..#####.##..','.###.########.#.','.##############.','################','#######..#######','######....######','######....######','.#####....#####.','..#####..#####..','...##########...','.....######.....']);
+I('Paw',['................','....##....##....','...####..####...','...####..####...','....##....##....','.##..........##.','####........####','####..####..####','.##..######..##.','....########....','...##########...','..############..','..############..','..#####..#####..','...###....###...','................']);
+I('Horseshoe',['................','.####......####.','.####......####.','.#.##......##.#.','.####......####.','.####......####.','.#.##......##.#.','.####......####.','.#####....#####.','.#.####..####.#.','..############..','...##########...','.....######.....','................','................','................']);
+I('Anchor',['.......##.......','......####......','......#..#......','......####......','.......##.......','....########....','.......##.......','.......##.......','.......##.......','##.....##.....##','###....##....###','.###...##...###.','..###..##..###..','...##########...','.....######.....','................']);
+I('Sword',['.......##.......','......####......','......####......','......####......','......####......','......####......','......####......','......####......','......####......','......####......','..############..','..############..','.......##.......','.......##.......','......####......','......####......']);
+I('Football',['................','................','................','....########....','..############..','.##############.','####.#.##.#.####','####........####','####.#.##.#.####','.##############.','..############..','....########....','................','................','................','................']);
+I('Helmet',['................','....#######.....','..###########...','.#############..','.##############.','##############..','####.#####......','####.#####.#####','##########.#...#','##########.#####','.#########.#...#','..########.#####','....######......','................','................','................']);
+I('Wing',['................','.............###','..........######','################','.###############','......##########','################','..##############','........########','..##############','.....###########','...........#####','.......#########','............####','................','................']);
+I('Bull',['#..............#','#..............#','##............##','##............##','###..........###','.###........###.','.####......####.','..############..','...##########...','...##.####.##...','...##########...','....########....','....##.##.##....','.....######.....','................','................']);
+I('Trophy',['................','...##########...','##.##########.##','#..##########..#','#..##########..#','##.##########.##','.#.##########.#.','....########....','.....######.....','......####......','.......##.......','.......##.......','.....######.....','....########....','....########....','................']);
+I('Goalpost',['##............##','##............##','##............##','##............##','##............##','##............##','##............##','################','################','.......##.......','.......##.......','.......##.......','.......##.......','.......##.......','.......##.......','................']);
+I('Eye',['................','................','................','................','.....######.....','...##......##...','.##....##....##.','#.....####.....#','#.....####.....#','.##....##....##.','...##......##...','.....######.....','................','................','................','................']);
+I('Flag',['##..............','##############..','###############.','################','###############.','##############..','###############.','################','##..............','##..............','##..............','##..............','##..............','##..............','##..............','##..............']);
+// Letters & numbers (5×7 pixel font)
+const F={A:'.###.#...##...#######...##...##...#',B:'####.#...##...#####.#...##...#####.',C:'.###.#...##....#....#....#...#.###.',D:'####.#...##...##...##...##...#####.',E:'######....#....####.#....#....#####',F:'######....#....####.#....#....#....',G:'.###.#...##....#.####...##...#.####',H:'#...##...##...#######...##...##...#',I:'#####..#....#....#....#....#..#####',J:'..###...#....#....#....#.#..#..##..',K:'#...##..#.#.#..##...#.#..#..#.#...#',L:'#....#....#....#....#....#....#####',M:'#...###.###.#.##.#.##...##...##...#',N:'#...###..##.#.##..###...##...##...#',O:'.###.#...##...##...##...##...#.###.',P:'####.#...##...#####.#....#....#....',Q:'.###.#...##...##...##.#.##..#..##.#',R:'####.#...##...#####.#.#..#..#.#...#',S:'.#####....#.....###.....#....#####.',T:'#####..#....#....#....#....#....#..',U:'#...##...##...##...##...##...#.###.',V:'#...##...##...##...##...#.#.#...#..',W:'#...##...##...##.#.##.#.##.#.#.#.#.',X:'#...##...#.#.#...#...#.#.#...##...#',Y:'#...##...#.#.#...#....#....#....#..',Z:'#####....#...#...#...#...#....#####',0:'.###.#...##..###.#.###..##...#.###.',1:'..#...##....#....#....#....#...###.',2:'.###.#...#....#...#...#...#...#####',3:'#####...#...#.....#.....##...#.###.',4:'...#...##..#.#.#..#.#####...#....#.',5:'######....####.....#....##...#.###.',6:'..##..#...#....####.#...##...#.###.',7:'#####....#...#...#...#....#....#...',8:'.###.#...##...#.###.#...##...#.###.',9:'.###.#...##...#.####....#...#..##..'};
+for(const k of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'){const s=F[k];add(k,'Letters',BM(Array.from({length:7},(_,i)=>s.slice(i*5,i*5+5))))}
+const CATS=['Shapes','Lines','Icons','Letters'];
+
+// --- Rasterizer: nearest-pixel, no anti-aliasing (keeps the 16-bit look) ---
+function rasterShape(f,cx,cy,hx,hy,rot,fh,fv,R,out){
+  if(hx<.01||hy<.01)return;
+  const a=rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a),e=Math.hypot(hx,hy)+1;
+  const x0=Math.max(0,Math.floor(cx-e)),x1=Math.min(R-1,Math.ceil(cx+e)),y0=Math.max(0,Math.floor(cy-e)),y1=Math.min(R-1,Math.ceil(cy+e));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=x+.5-cx,dy=y+.5-cy;let u=(dx*c+dy*s)/hx,v=(-dx*s+dy*c)/hy;
+    if(u<-1||u>1||v<-1||v>1)continue;if(fh)u=-u;if(fv)v=-v;
+    if(f(u,v))out[y*R+x]=1;}
+}
+// Layer → per-pixel tone: 0 empty, 1 base, 2 highlight, 3 shadow, 4 outline
+function layerTones(L,R=RES){
+  const k=R/RES,m=new Uint8Array(R*R),t=new Uint8Array(R*R);
+  rasterShape(SHAPES[L.s].f,L.x*k,L.y*k,16*L.sx*k,16*L.sy*k,L.r,L.fh,L.fv,R,m);
+  const at=(x,y)=>x>=0&&y>=0&&x<R&&y<R&&m[y*R+x];
+  for(let y=0;y<R;y++)for(let x=0;x<R;x++){const i=y*R+x;
+    if(m[i]){t[i]=1;if(L.st===2){if(!at(x,y-1)||!at(x-1,y))t[i]=2;else if(!at(x,y+1)||!at(x+1,y))t[i]=3}}
+    else if(L.st>0&&(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)))t[i]=4;}
+  return t;
+}
+// Emblem → RGBA pixels (colour quantised to SNES 15-bit) + per-layer coverage for hit testing
+function renderEmblem(st,R=RES){
+  const n=R*R,pr=new Float32Array(n),pg=new Float32Array(n),pb=new Float32Array(n),pa=new Float32Array(n),covers=[];
+  if(st.bg!=null){const[r,g,b]=rgb5(st.bg);pr.fill(r/31);pg.fill(g/31);pb.fill(b/31);pa.fill(1)}
+  for(const L of st.layers){const t=layerTones(L,R),sh=shades(L.c),a=OPS[L.o]||1;covers.push(t);
+    for(let i=0;i<n;i++){if(!t[i])continue;const c=sh[t[i]],q=1-a;
+      pr[i]=c[0]/31*a+pr[i]*q;pg[i]=c[1]/31*a+pg[i]*q;pb[i]=c[2]/31*a+pb[i]*q;pa[i]=a+pa[i]*q;}}
+  const d=new Uint8ClampedArray(n*4);
+  for(let i=0;i<n;i++){const A=pa[i];if(A<=0)continue;
+    d[i*4]=to8(Math.round(pr[i]/A*31));d[i*4+1]=to8(Math.round(pg[i]/A*31));d[i*4+2]=to8(Math.round(pb[i]/A*31));d[i*4+3]=Math.round(A*255);}
+  return{data:d,covers};
+}
+
+// --- Emblem code: PSE1-<base64url>. 5-byte header, 14 bytes per layer, 1 checksum byte ---
+const b64e=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const t=atob(s);return Uint8Array.from(t,ch=>ch.charCodeAt(0))};
+const ck=(b,len)=>{let s=0;for(let i=0;i<len;i++)s=(s*31+b[i])&255;return s^0x5A};
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+function encode(st){
+  const L=st.layers,b=new Uint8Array(5+L.length*14+1),dv=new DataView(b.buffer);let p=0;const bg=st.bg??0;
+  b[p++]=1;b[p++]=st.bg==null?0:1;b[p++]=bg&255;b[p++]=bg>>8;b[p++]=L.length;
+  for(const l of L){b[p++]=l.s;dv.setInt16(p,Math.round(cl(l.x,-2000,2000)*4));p+=2;dv.setInt16(p,Math.round(cl(l.y,-2000,2000)*4));p+=2;
+    dv.setUint16(p,Math.round(cl(l.sx,.01,200)*256));p+=2;dv.setUint16(p,Math.round(cl(l.sy,.01,200)*256));p+=2;
+    dv.setUint16(p,Math.round(((l.r%360+360)%360)*10)%3600);p+=2;dv.setUint16(p,l.c&0x7fff);p+=2;
+    b[p++]=(l.fh?1:0)|(l.fv?2:0)|((l.o&3)<<2)|((l.st&3)<<4);}
+  b[p]=ck(b,p);return'PSE1-'+b64e(b);
+}
+function decode(code){
+  code=String(code).replace(/\s+/g,'');
+  if(!/^PSE1-[A-Za-z0-9_-]+$/.test(code))throw new Error('That isn\'t an emblem code (it should start with PSE1-).');
+  let b;try{b=b64d(code.slice(5))}catch(e){throw new Error('The code is damaged — some characters are wrong.')}
+  if(b.length<6||b[0]!==1)throw new Error('Unknown emblem code version.');
+  const n=b[4];if(n>MAX_LAYERS||b.length!==5+n*14+1)throw new Error('The code is incomplete — make sure you copied all of it.');
+  if(ck(b,b.length-1)!==b[b.length-1])throw new Error('Checksum failed — the code was changed or cut off.');
+  const dv=new DataView(b.buffer),layers=[];let p=5;
+  for(let i=0;i<n;i++){const s=b[p++];if(s>=SHAPES.length)throw new Error('The code uses a shape this editor doesn\'t have.');
+    const l={s,x:dv.getInt16(p)/4,y:dv.getInt16(p+2)/4,sx:dv.getUint16(p+4)/256,sy:dv.getUint16(p+6)/256,r:dv.getUint16(p+8)/10,c:dv.getUint16(p+10)&0x7fff};p+=12;
+    const f=b[p++];l.fh=!!(f&1);l.fv=!!(f&2);l.o=(f>>2)&3;l.st=Math.min(2,(f>>4)&3);layers.push(l);}
+  return{bg:b[1]&1?(b[2]|(b[3]<<8))&0x7fff:null,layers};
+}
+return{RES,MAX_LAYERS,OPS,STYLES,SHAPES,CATS,c15,rgb5,to8,rasterShape,layerTones,renderEmblem,encode,decode};
+})();
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -960,7 +2060,7 @@ const shuffled=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 /* ---------- tuning (all invented; adjust freely) ---------- */
-const CFG={plays:15,otPlays:10,swaps:3,shuffles:1,adv:.20,cap:.10,noise:.38};
+const CFG={clock:900,otClock:600,timeouts:3,otTimeouts:2,plays:15,otPlays:10,swaps:3,shuffles:1,adv:.20,cap:.10,noise:.38};
 const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.5;
 const BEATS={QB:['DL'],RB:['DB'],WR:['LB'],TE:['LB'],LB:['QB'],DL:['RB'],DB:['WR','TE']};
 const OVR=[0,[800,1600],[1500,2500],[2400,3400],[3300,4300],[4300,5400],[5400,6600]];
@@ -1253,6 +2353,7 @@ Object.assign(ICON,{
 const ICON_KEYS=['AUS','POR','MEM','BOS','LVA','COL','DET','MIA','bolt','flame','diamond','horseshoe','hammer','moon','wave','peak'];
 const ICON_NAME={AUS:'Star',POR:'Pine',MEM:'Crown',BOS:'Anchor',LVA:'Spade',COL:'Comet',DET:'Gear',MIA:'Palm'};
 function logo(t){
+  const ec=teamEmb(t);if(ec){const sv=embSVG(ec,t.name);if(sv)return sv}
   const ik=t.icon||t.id,key=[ik,t.c1,t.c2,t.c3].join('|');
   if(LOGOC[key])return LOGOC[key];
   let r='';const ic=ICON[ik]||ICON.AUS;
@@ -1260,6 +2361,29 @@ function logo(t){
   return LOGOC[key]=`<svg class="logo" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="${(t.name||'').replace(/"/g,'')} logo">${r}</svg>`;
 }
 function helm(t){return logo(t)}
+
+/* ===== custom team emblems (Pixel Shuffle emblem editor) ===== */
+const EMB_TEAM={"AUS":"PSE1-AQAAAAYAAIAAgAHmAeYAAAxjEAAAgACAAZ8BnwAADVkgAgCAAIABXAFcAAAMYwAwAIAAgAENAQ0BwgxjEDAAgACAAQ0BDQxODGMQKQCAAIAAyADIAABrvhB4","POR":"PSE1-AQAAAAcHAIAAgAHmAeYAABLeEAcAgACAAZ8BnwAAHaMgAgCAAIABXAFcAAAS3gAIAIAAvAAkADgAABLeEAkAgACgAKkAXAAAf_8QCQCAAHwAigBSAAB__xAJAIAAWABmAEgAAH__EF4","MEM":"PSE1-AQAAAAUNAIAAgAHmAeYAACb9EA0AgACAAZ8BnwAAPKkgAgCAAIABXAFcAAAm_QAqAIAAgAEAAQAAAH__IAsAgAB8ACQAJAAAJv0Ajw","BOS":"PSE1-AQAAAAQHAIAAgAHmAeYAABRZEAcAgACAAZ8BnwAAJKIgAgCAAIABXAFcAAAUWQAvAIAAgAD7APsAAH__EJY","LVA":"PSE1-AQAAAAYNAIAAgAHmAeYAAByaEA0AgACAAZ8BnwAADGMgCwCAAIAAzQEAAAAcmhA5AIAAgACUAJQAAHe9EBAANACAAFcAVwAAd70AEADMAIAAVwBXAAB3vQDk","COL":"PSE1-AQAAAAUNAIAAgAHmAeYAAG9ZEA0AgACAAZ8BnwAAQeEgIQBgAJgAnwBsDLJvWQAiAFQAeACAAGYMsm9ZABAAlABsAJoAmgAAf_8g6g","DET":"PSE1-AQAAAAYdAIAAgAHmAfMAAA2-EB0AgAB8AZ8BqQAAMUkgHwCAAIABDQENAAANvhArAIAAgACfAJ8AAH__EBAANACAAFcAVwAAf_8AEADMAIAAVwBXAAB__wDU","MIA":"PSE1-AQAAAAYHAIAAgAHmAeYAAFriEAcAgACAAZ8BnwAAPVwgIgCAADgA5gCAAABa4gAiAIAAzADmAIAAAFriAAAAmABoAFwAXAAAWuIQMwB4AIwA7ADsAAB__xAz","GEN":"PSE1-AQAAAAUAAIAAgAHmAeYAAFqTEAAAgACAAZ8BnwAAKQcgAgCAAIABXAFcAABakwA2AIAAeADNAM0AAFqTEDEAgACYAJ8AnwAAf_8QGg"};
+const EMB_PRESETS=[["Magical Girl","PSE1-AQAAAB4AAIAAgAHzAfMAAH7OAAIAgACAAfMB8wAAWh8AFAA0AEQAMwAzAABiXwARAMwAQAA4ADgAAH__ABEA3ABkACEAIQAAf_8AHAAwALAAbADaAHhlVyIcANAAsABsANoNmGVXIgAAgAB8ATMBMwAAZVcgBwCAAKgA7ACfAABlVxAdAIAAmADIAMgAAFdfEAMAgAB8AOYAwAAAZVcgCQBkAH4AOABNBwhlVwAJAHwAggA9AFwHOmVXAAkAlgB-ADgATQbWZVcACQBUAIgALgBzB55lVwAJAKwAiAAuAHMGcmVXAAAAagCcADMAQwAAf_8AAACWAJwAMwBDAAB__wAAAGoAngAmADgAAGnGAAAAlgCeACYAOAAAacYAAABoAJgAEgAUAAB__wAAAJQAmAASABQAAH__ACEAagCOAD0ATQ3UEEIAIQCWAI4APQBNADwQQgAPAFoAsAApAB8AAEGfCA8ApgCwACkAHwAAQZ8IAwCAALYAHwAfAAAglAIJAGgANABSAFIDhBi6IAkAmAA0AFIAUgqMGLogAACAADQAJAAkAAAYuiCa"],["Skull & Swords","PSE1-AQAAAAsdAIAAgAHmAeYAABylIB0AgACAAZ8BnwAAMSkAMACAAIABwAHAAcJzOCAwAIAAgAHAAcAMTnM4IAAAZgBqACQAJAAAEJ8AAACaAGoAJAAkAAAQnwApAIAAdADmAOYAAGe-IB4AgADQAVoAjQAAEHYgEABUANAAQwBDAABnvgAQAIAA0ABDAEMAAGe-ABAArADQAEMAQwAAZ74AFQ"],["Thunder Bulls","PSE1-AQAAAAkNAIAAgAHzAfMBLBhjEA0AgACAAbgBuAEsEHQgEwCAAIABZgFmAAAZGgQrADQAkACNAI0AAA8fECsAzACQAI0AjQAADx8RNACAAIQBGgEaAABv3yAAAGgAkgAaABoAAA8fAAAAmACSABoAGgAADx8AIQCAANAAnwBzAAAPHxDn"],["Gridiron Kings","PSE1-AQAAAAgOAIAAgAHzAfMA4TiiEA4AgACAAbMBswDhYYUgNgCAAIgBQAFAAAAPHwQxAIAAkAEAAQAAABEwICoAgAA4AMAAmgAADx8gEAAwAIAAMwAzAAB__wAQANAAgAAzADMAAH__ACUAgADIAOYAWgAAf_8Gmg"],["Phoenix","PSE1-AQAAAAgAAIAAgAHzAfMAACBEABMAgACAAdoB2gAACd8QAACAAIABWgFaAAAbPwQzAEAAdADIAMgAABEeIDMAwAB0AMgAyAAAER4hLACAAJAAwADAAAAKnyAcAIAAoAAzAFIAAFPfABAAgAAsAE0ATQAAf_8QYw"],["Bulldogs","PSE1-AQAAAAMdAIAAgAHmAfMAABseEB0AgAB8AZ8BqQAADG8gLQCAAIABAAEAAAB__xC6"],["Champions","PSE1-AQAAAAUOAIAAgAHmAeYA4Q8eEA4AgACAAZ8BnwDhROMgAgCAAIABXAFcAAAPHgATAIAAgAEUARQAAA8eADUAgACAANwA3AAAZ98gig"],["Mustangs","PSE1-AQAAAAYOAIAAgAHmAeYAAGudEA4AgACAAZ8BnwAADOsgIgCAADgA5gCAAABrnQAiAIAAzADmAIAAAGudAC4AgACIAQABAAAAJ38QEACAAFgASABIAABrnQA8"],["Iron Helmets","PSE1-AQAAAAUMAIAAgAHmAeYAAH7JEAwAgACAAZ8BnwAAIMUgMgCAAIABAAEAAAB7vSAQADQAgABXAFcAAHu9ABAAzACAAFcAVwAAe70ALA"],["Inferno","PSE1-AQAAAAQdAIAAgAHmAfMAAAm_EB0AgAB8AZ8BqQAADGMgLACAAIAA-wD7AAAfXyAxAIAAoABcAFwAAAm_AI4"],["Stampede","PSE1-AQAAAAMHAIAAgAHmAeYAABKZEAcAgACAAZ8BnwAAIWEgNACAAIABAAEAAAB__yD9"]];
+TEAMS.forEach(t=>{t.emb=EMB_TEAM[t.id]});
+const EMB_LIB='pixelShuffleLibrary';
+const embUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function libGet(){try{const s=JSON.parse(localStorage.getItem(EMB_LIB));if(s&&Array.isArray(s.items))return s}catch(e){}return null}
+function libPut(l){try{localStorage.setItem(EMB_LIB,JSON.stringify(l))}catch(e){}}
+function libEnsure(){let l=libGet();if(!l){l={items:EMB_PRESETS.map(([n,c],i)=>({id:embUid()+i,name:n,code:c,t:Date.now()-1000-i})),team:null,cur:null};libPut(l)}return l}
+function readTeamCode(){const l=libGet();if(!l||!l.team)return null;const it=l.items.find(i=>i.id===l.team);return it?it.code:null}
+let MYEMB=readTeamCode();
+function setTeamEmblem(code,name){const l=libEnsure();let it=l.items.find(i=>i.code===code);if(!it){it={id:embUid(),name:(name||'Team logo').slice(0,28),code,t:Date.now()};l.items.unshift(it)}l.team=it.id;libPut(l);MYEMB=code}
+const EMBC={};
+/* PSE1- code -> crisp 256px PNG (EmblemCore.decode -> renderEmblem gives 64x64, scaled up without smoothing) */
+function embURL(code){
+  if(code in EMBC)return EMBC[code];let u=null;
+  try{const r=EmblemCore.renderEmblem(EmblemCore.decode(code)),a=document.createElement('canvas');a.width=a.height=64;a.getContext('2d').putImageData(new ImageData(r.data,64,64),0,0);
+    const b=document.createElement('canvas');b.width=b.height=256;const x=b.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(a,0,0,256,256);u=b.toDataURL('image/png')}catch(e){}
+  return EMBC[code]=u}
+const teamEmb=t=>t?(t.mine?(MYEMB||t.emb):t.emb)||null:null;
+function embSVG(code,name){const u=embURL(code);return u?`<svg class="logo" data-emb="1" viewBox="0 0 16 16" aria-label="${(name||'').replace(/"/g,'')} logo"><image href="${u}" width="16" height="16" preserveAspectRatio="none"/></svg>`:''}
+
 const tname=t=>[t.city,t.name].filter(Boolean).join(' ');
 TEAMS.forEach((t,i)=>{t.icon=t.id;t.helm={type:i%4,color:t.c1,mask:(i*3+1)%4,maskColor:['#aab1ba','#f2f2f2','#1d1f24','#ffcc33'][i%4]}});
 
@@ -1369,10 +2493,10 @@ const persist=()=>{try{SAVE.roster=MY?{off:MY.off.map(pack),def:MY.def.map(pack)
 const pack=p=>({f:p.first,l:p.last,p:p.pos,g:p.grade,o:p.ovr,n:p.num,c:p.cap?1:0,r:p.risk?1:0});
 const unpack=(o,t)=>({id:++uid,first:o.f,last:o.l,pos:o.p,grade:o.g,ovr:o.o,num:o.n,cap:!!o.c,risk:!!o.r,team:t});
 const xpNeed=l=>100+l*20;
-const GENERIC={id:'GEN',city:'',name:'Free Agents',icon:'peak',c1:'#3a4654',c2:'#6d7886',c3:'#c9d2dc',helm:{type:0,color:'#6d7886',mask:1,maskColor:'#aab1ba'}};
+const GENERIC={id:'GEN',city:'',name:'Free Agents',icon:'peak',emb:EMB_TEAM.GEN,c1:'#3a4654',c2:'#6d7886',c3:'#c9d2dc',helm:{type:0,color:'#6d7886',mask:1,maskColor:'#aab1ba'}};
 let MY=null;
 function loadMy(){
-  if(SAVE.team&&SAVE.roster){const t=SAVE.team;MY={team:t,off:SAVE.roster.off.map(o=>unpack(o,t)),def:SAVE.roster.def.map(o=>unpack(o,t))}}
+  if(SAVE.team&&SAVE.roster){const t=SAVE.team;t.mine=true;MY={team:t,off:SAVE.roster.off.map(o=>unpack(o,t)),def:SAVE.roster.def.map(o=>unpack(o,t))}}
   else MY=null;
 }
 function buildMyRoster(t){
@@ -1455,7 +2579,7 @@ document.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',(
  const mark=()=>{const c=cur();D.forEach((d,i)=>d.classList.toggle('on',i===c))};
  S.addEventListener('scroll',()=>{clearTimeout(mark.t);mark.t=setTimeout(mark,60)});
  D.forEach((d,i)=>d.onclick=()=>go(i));
- $('sPrev').onclick=()=>go(cur()-1);$('sNext').onclick=()=>go(cur()+1);
+ /* arrows removed: swipe or tap a dot */
  S.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}});
  let dx=null,sl=0;S.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dx=e.clientX;sl=S.scrollLeft;S.classList.add('drag')});
  addEventListener('pointermove',e=>{if(dx===null)return;S.scrollLeft=sl-(e.clientX-dx)});
@@ -1473,8 +2597,8 @@ $('fNo').onclick=()=>{SAVE.booted=true;persist();closeModals();toast('No problem
 $('fYes').onclick=()=>{SAVE.booted=true;persist();TC.after='practice';openCreator()};
 const PALETTE=['#c8102e','#e0443b','#f26b1d','#f0b323','#ffd400','#2ec4b6','#1f6b3a','#0e7c86','#2f8cf0','#13294b','#4b2a7b','#e5527a','#7a5230','#4a5560','#1b1b1d','#f4f4f4'];
 const MASKCOL=['#aab1ba','#f2f2f2','#1d1f24','#ffcc33','#c8102e','#2f8cf0','#1f6b3a','#e5527a'];
-const TC={icon:'moon',c1:'#2f8cf0',c2:'#ffd400',htype:0,hcol:'#2f8cf0',mtype:1,mcol:'#aab1ba',after:'practice'};
-const tcTeam=()=>({id:'YOU',city:'',name:$('tName').value.trim()||'Your Team',icon:TC.icon,c1:TC.c1,c2:TC.c2,c3:'#ffffff',helm:{type:TC.htype,color:TC.hcol,mask:TC.mtype,maskColor:TC.mcol}});
+const TC={emb:EMB_PRESETS[0][1],icon:'moon',c1:'#2f8cf0',c2:'#ffd400',htype:0,hcol:'#2f8cf0',mtype:1,mcol:'#aab1ba',after:'practice'};
+const tcTeam=()=>({id:'YOU',city:'',name:$('tName').value.trim()||'Your Team',emb:TC.emb,icon:TC.icon,c1:TC.c1,c2:TC.c2,c3:'#ffffff',helm:{type:TC.htype,color:TC.hcol,mask:TC.mtype,maskColor:TC.mcol}});
 function openCreator(){
   $('tGo').textContent=TC.after==='exhibition'?'Save team':'Save & play practice';
   const sw=(id,list,key)=>{$(id).innerHTML=list.map(c=>`<button data-c="${c}" aria-label="color ${c}" style="background:${c}" class="${c===TC[key]?'sel':''}"></button>`).join('')};
@@ -1483,25 +2607,59 @@ function openCreator(){
 }
 function updCreator(){
   const t=tcTeam();
-  $('tLogos').innerHTML=ICON_KEYS.map(k=>`<button data-k="${k}" aria-label="${ICON_NAME[k]||k} logo" class="${k===TC.icon?'sel':''}">${logo({icon:k,c1:TC.c1,c2:TC.c2,c3:'#ffffff',name:''})}</button>`).join('');
+  $('tLogos').innerHTML=embChoices().map(([n,c])=>`<button data-e="${esc(c)}" aria-label="${esc(n)} emblem" title="${esc(n)}" class="${c===TC.emb?'sel':''}">${embSVG(c,n)}</button>`).join('')+`<button class="mk" id="tMake" aria-label="Make your own emblem in the editor"><b>✎</b>MAKE<br>YOUR OWN</button>`;
   $('tHType').innerHTML=HTYPES.map((n,i)=>`<button data-h="${i}" class="${i===TC.htype?'sel':''}">${helmetSVG(Object.assign({},t,{helm:Object.assign({},t.helm,{type:i})}))}${n}</button>`).join('');
   $('tMType').innerHTML=MTYPES.map((n,i)=>`<button data-m="${i}" class="${i===TC.mtype?'sel':''}">${helmetSVG(Object.assign({},t,{helm:Object.assign({},t.helm,{mask:i})}))}${n}</button>`).join('');
   $('tHelm').innerHTML=helmetSVG(t);$('tPrev').innerHTML=logo(t);$('tPrevName').textContent=t.name;
   $('tGo').disabled=!$('tName').value.trim();
 }
 $('tName').addEventListener('input',updCreator);
-$('tLogos').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){TC.icon=b.dataset.k;updCreator()}});
+$('tLogos').addEventListener('click',e=>{if(e.target.closest('#tMake')){TC.name=$('tName').value;openEmblemEditor('creator');return}const b=e.target.closest('[data-e]');if(b){TC.emb=b.dataset.e;updCreator()}});
+/* emblem choices: your saved library first, then the starter emblems */
+function embChoices(){const l=libGet(),seen=new Set(),out=[];
+  if(TC.emb){const n=(l&&l.items.find(i=>i.code===TC.emb)||{}).name||'Your emblem';out.push([n,TC.emb]);seen.add(TC.emb)}
+  for(const it of(l?l.items:[]))if(!seen.has(it.code)){seen.add(it.code);out.push([it.name,it.code])}
+  for(const[n,c]of EMB_PRESETS)if(!seen.has(c)){seen.add(c);out.push([n,c])}
+  return out.slice(0,17)}
 $('tHType').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){TC.htype=+b.dataset.h;updCreator()}});
 $('tMType').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){TC.mtype=+b.dataset.m;updCreator()}});
 [['tC1','c1'],['tC2','c2'],['tHCol','hcol'],['tMCol','mcol']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;TC[k]=b.dataset.c;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));updCreator()}));
-$('tBack').onclick=()=>{if(TC.after==='exhibition')closeModals();else openModal('mFirst')};
+$('tBack').onclick=()=>{if(TC.after==='exhibition'||TC.after==='menu')closeModals();else openModal('mFirst')};
 $('tGo').onclick=()=>{
   const name=$('tName').value.trim().slice(0,16);if(!name)return;
-  const t=tcTeam();t.name=name;SAVE.team=t;buildMyRoster(t);persist();closeModals();fillMenu();
+  const t=tcTeam();t.name=name;t.mine=true;
+  if(TC.emb){const l=libGet(),it=l&&l.items.find(i=>i.code===TC.emb);setTeamEmblem(TC.emb,it?it.name:name+' logo')}
+  SAVE.team=t;buildMyRoster(t);persist();closeModals();fillMenu();
+  if(TC.after==='menu')return;
   if(TC.after==='exhibition'){openExhibition();return}
   const opp=Object.assign({},pick(TEAMS),{city:'',name:'Practice Squad'});
   GAME={opp,diff:0,practice:true};lineupScreen();
 };
+
+
+/* ===== emblem editor screen ===== */
+let EMB_FROM='menu';
+function safePx(){const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding-left:var(--sal,0px);padding-right:var(--sar,0px);padding-bottom:var(--sab,0px)';document.body.appendChild(p);const c=getComputedStyle(p),r=[c.paddingLeft,c.paddingRight,c.paddingBottom];p.remove();return r}
+function openEmblemEditor(from){
+  EMB_FROM=from||'menu';closeModals();
+  const l=libEnsure(),want=EMB_FROM==='creator'?TC.emb:MYEMB;
+  /* open on the team emblem, unless the editor still holds unsaved work */
+  try{const raw=localStorage.getItem('pixelShuffleEmblem');let clean=true;
+    if(raw){const st=JSON.parse(raw),cur=l.items.find(i=>i.id===l.cur),code=EmblemCore.encode({bg:st.bg==null?null:st.bg,layers:st.layers||[]});clean=cur?cur.code===code:!(st.layers&&st.layers.length)}
+    if(want&&clean){let it=l.items.find(i=>i.code===want);if(!it){it={id:embUid(),name:'Team logo',code:want,t:Date.now()};l.items.unshift(it)}l.cur=it.id;libPut(l);localStorage.setItem('pixelShuffleEmblem',JSON.stringify(EmblemCore.decode(want)))}
+  }catch(e){}
+  const [sl,sr,sb]=safePx(),f=document.createElement('iframe');f.title='Emblem editor';
+  f.srcdoc='<!DOCTYPE html><html lang="en" style="--sat:0px;--sal:'+sl+';--sar:'+sr+';--sab:'+sb+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emblem editor</title></head><body>'+$('tplEmblem').innerHTML+'</body></html>';
+  $('emb').innerHTML='';$('emb').appendChild(f);show('emb');
+}
+window.PS_onEmblemLib=()=>{MYEMB=readTeamCode()};
+window.PS_closeEmblemEditor=()=>{
+  MYEMB=readTeamCode();$('emb').innerHTML='';
+  if(EMB_FROM==='creator'){const l=libGet();const pick=(l&&(l.items.find(i=>i.id===l.team)||l.items.find(i=>i.id===l.cur)))||null;if(pick)TC.emb=pick.code;show('menu');fillMenu();openModal('mTeam');updCreator();return}
+  show('menu');fillMenu();
+};
+const teamBtn=()=>{sfx.click&&sfx.click();if(!MY){TC.after='menu';openCreator();return}openEmblemEditor('menu')};
+$('uTeam').onclick=teamBtn;$('uTeam').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();teamBtn()}};
 
 /* --- exhibition --- */
 let EX={i:0,d:0},GAME=null;
@@ -1587,7 +2745,7 @@ function coinToss(ot){
 const FONT={0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111']};
 const hsh=(a,b)=>((Math.imul(a,73856093)^Math.imul(b,19349663))>>>0)%997/997;
 const EZ_ON=true;/* end-zone corner stands: slide in from the 10 to the end zone */
-const EZK=[["l", 0, "left_corner.webp", 0.0, 0.12564, 0.15166, 0.55897, 0.68462], ["r", 100, "right_corner.webp", 0.84834, 0.12564, 0.15166, 0.55897, 0.68462]];
+const EZK=[["l", 0, "left_corner3.webp", 0.0, 0.0812, 0.1564, 0.53932, 0.62051], ["r", 100, "right_corner3.webp", 0.8436, 0.0812, 0.1564, 0.53932, 0.62051]];
 const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
   setup(){
     this.cv=$('bg');this.cx=this.cv.getContext('2d');this.cam=this.target=20;this.ex=0;this.conf=[];this.W=0;
@@ -1707,7 +2865,7 @@ try{document.fonts.ready.then(()=>{if(S)fitNames()});document.fonts.addEventList
 addEventListener('resize',()=>{if(S)fitNames()});
 function startGame(){
   buildTrack();$('crow').innerHTML='';$('edge').innerHTML='';$('pop').className='pop';
-  S={half:1,plays:0,ot:null,score:{me:[0,0,0],opp:[0,0,0]},poss:null,first:null,ball:20,down:1,swaps:{me:CFG.swaps,opp:CFG.swaps},shuf:{me:CFG.shuffles,opp:CFG.shuffles},q:{me:{O:[],D:[]},opp:{O:[],D:[]}},busy:false,touches:{}};
+  S={half:1,plays:0,clk:CFG.clock,to:{me:CFG.timeouts},toOn:false,ot:null,score:{me:[0,0,0],opp:[0,0,0]},poss:null,first:null,ball:20,down:1,swaps:{me:CFG.swaps,opp:CFG.swaps},shuf:{me:CFG.shuffles,opp:CFG.shuffles},q:{me:{O:[],D:[]},opp:{O:[],D:[]}},busy:false,touches:{}};
   $('hMe').innerHTML=helm(MY.team);$('hOp').innerHTML=helm(OPP.team,true);
   $('nMe').textContent=MY.team.name;$('nOp').textContent=OPP.team.name;fitNames();
   show('game');BG.start();
@@ -1768,9 +2926,12 @@ function render(mode){
 }
 const tot=s=>S.score[s][0]+S.score[s][1]+S.score[s][2];
 const perPlays=()=>S.ot?CFG.otPlays:CFG.plays;
+/* game clock: 2 minutes per play down to 5:00, then 1 minute per play; a timeout makes the next play take 5 seconds */
+const fmtClk=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+const clkStep=()=>S.toOn?5:S.clk>300?Math.min(120,S.clk-300):60;
 function hud(){
   $('sMe').textContent=tot('me');$('sOp').textContent=tot('opp');
-  $('clock').textContent=`${perPlays()-S.plays}:00`;
+  $('clock').textContent=fmtClk(S.clk);$('nTO').textContent=S.to.me;$('bTO').classList.toggle('armed',!!S.toOn);
   $('dd').textContent=S.poss?`${S.down} & ${100-S.ball}`:'';$('half').innerHTML=S.ot?'OT':`${S.half===1?'1ST':'2ND'}<small>HALF</small>`;
   $('pMe').classList.toggle('on',S.poss==='me');$('pOp').classList.toggle('on',S.poss==='opp');
   $('nShuf').textContent=S.shuf.me;$('nSwap').textContent=S.swaps.me;
@@ -1781,6 +2942,7 @@ function lock(){
   if(!S)return;
   $('bPlay').disabled=S.busy;
   $('bSwap').disabled=S.busy||S.swaps.me<=0;
+  $('bTO').disabled=!S.toOn&&(S.busy||S.to.me<=0||S.clk>120||S.clk<=0||!S.poss);
   $('bShuf').disabled=S.busy||S.shuf.me<=0;
 }
 function moveField(){
@@ -1858,7 +3020,7 @@ async function play(){
   S.touches[c.myPri.id]=(S.touches[c.myPri.id]||0)+1;
   const res=resolve(offC,defC);
   const myCard=document.querySelector('.slot.pri.mine .card'),opCard=document.querySelector('.slot.pri.opp .card');
-  if(S.plays===perPlays()-1)sfx.tick();
+  if(S.clk-clkStep()<=0)sfx.tick();
   myCard.classList.add('clash-l');opCard.classList.add('clash-r');
   await wait(272);
   sfx.tackle();
@@ -1874,7 +3036,7 @@ async function play(){
   if(!res.td&&!res.to){if(good)crowd.cheer(Math.min(1,.25+Math.abs(res.yds)/40),1.6);else if(bad&&res.yds>=15)crowd.groan()}
   S.ball+=res.yds;moveField();
   $('dd').textContent=`${S.down} & ${100-S.ball}`;
-  S.plays++;$('clock').textContent=`${perPlays()-S.plays}:00`;
+  S.clk=Math.max(0,S.clk-clkStep());S.toOn=false;$('bTO').classList.remove('armed');S.plays++;$('clock').textContent=fmtClk(S.clk);
   await wait(res.td?700:1250);
   document.querySelectorAll('.slot.mine .card').forEach(e=>e.classList.add('out-l'));
   document.querySelectorAll('.slot.opp .card').forEach(e=>e.classList.add('out-r'));
@@ -1901,16 +3063,16 @@ async function play(){
     if(offSide===S.ot.first)S.ot.d1=true;else S.ot.d2=true;
     if(S.ot.d1&&S.ot.d2&&tot('me')!==tot('opp'))return finish();
   }
-  if(S.plays>=perPlays()){
+  if(S.clk<=0){
     if(S.ot)return finish();
     if(S.half===1){
-      S.half=2;S.plays=0;S.swaps={me:CFG.swaps,opp:CFG.swaps};S.shuf={me:CFG.shuffles,opp:CFG.shuffles};
+      S.half=2;S.plays=0;S.clk=CFG.clock;S.to={me:CFG.timeouts};S.toOn=false;S.swaps={me:CFG.swaps,opp:CFG.swaps};S.shuf={me:CFG.shuffles,opp:CFG.shuffles};
       await banner('HALFTIME',`${MY.team.name} ${S.score.me[0]}  ·  ${OPP.team.name} ${S.score.opp[0]}`);
       newPossession(S.first==='me'?'opp':'me');return;
     }
     if(tot('me')===tot('opp')){
       await banner('OVERTIME','Tied after regulation');
-      S.half=3;S.plays=0;S.swaps={me:2,opp:2};S.shuf={me:1,opp:1};S.ot={first:null,d1:false,d2:false};S.poss=null;hud();
+      S.half=3;S.plays=0;S.clk=CFG.otClock;S.to={me:CFG.otTimeouts};S.toOn=false;S.swaps={me:2,opp:2};S.shuf={me:1,opp:1};S.ot={first:null,d1:false,d2:false};S.poss=null;hud();
       S.ot.first=await coinToss(true);
       await banner('KICKOFF',S.ot.first==='me'?'Your ball in overtime.':`${OPP.team.name} receive in overtime.`,false,[MY.team.c1,OPP.team.c1]);
       newPossession(S.ot.first);return;
@@ -1921,6 +3083,13 @@ async function play(){
   nextDown(true);
 }
 $('bPlay').onclick=play;
+$('bTO').onclick=()=>{
+  if(!S||S.busy||S.toOn||S.to.me<=0||S.clk>120||S.clk<=0||!S.poss)return;
+  S.to.me--;S.toOn=true;try{sfx.whistle(false)}catch(_){}
+  const h=$('toHead');h.classList.remove('show');void h.offsetWidth;h.classList.add('show');
+  clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),1400);
+  hud();
+};
 $('crow').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const p=PL[c.dataset.pid];if(!p)return;
   try{sfx.flip()}catch(_){}
   $('zc').innerHTML=cardHTML(p);$('zoom').classList.add('on')});
