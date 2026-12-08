@@ -247,7 +247,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 #ezWrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ezimg{position:absolute;pointer-events:none;visibility:hidden;will-change:transform,opacity}
 .ezimg img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ezimg canvas.ezf{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}
+.ezimg canvas.ezf{display:none}
 .ezimg img.ezmask{display:none}
 canvas#bgp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 body{font-family:Silkscreen,monospace;background:#071226}
@@ -3098,13 +3098,13 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
      if(!this.ezEls){const wrap=$('ezWrap');this.ezEls=EZK.map(k=>{const im=document.createElement('div');im.className='ezimg';im.innerHTML='<img alt="" decoding="async" src="sprites/crowd/'+k[2]+'"><canvas class="ezf ezcrowd"></canvas><canvas class="ezf"></canvas><img class="ezmask" alt="" decoding="async" src="sprites/crowd/c_'+k[2]+'">';
        /* the corner crowd is drawn live exactly like the back crowd: one game pixel per fan, same colours (incl. both teams), every 3rd row a darker seat line following the stand's slope */
        const cm=im.children[3],cc=im.children[1],fc=im.children[2];im._f={cv:fc,cc,pts:null,cols:null};
-       const prep=()=>{const fw=Math.max(8,Math.round(k[5]*W)),fh=Math.max(8,Math.round(fw*cm.naturalHeight/cm.naturalWidth));fc.width=cc.width=fw;fc.height=cc.height=fh;
+       const prep=()=>{const W=BG.W,H=BG.H,fw=Math.max(8,Math.round(k[5]*W)),fh=Math.max(8,Math.round(k[6]*H));fc.width=cc.width=fw;fc.height=cc.height=fh;
          const t=document.createElement('canvas');t.width=fw;t.height=fh;const x=t.getContext('2d');x.drawImage(cm,0,0,fw,fh);const d=x.getImageData(0,0,fw,fh).data,pts=[],top=new Array(fw).fill(-1);
          for(let i=0;i<fw*fh;i++)if(d[i*4+3]>110){pts.push(i);const px=i%fw;if(top[px]<0)top[px]=Math.floor(i/fw)}
-         im._f.pts=pts;im._f.w=fw;im._f.top=top;im._f.cols=null};
+         im._f.pts=pts;im._f.w=fw;im._f.h=fh;im._f.top=top;im._f.cols=null};im._f.prep=prep;
        if(cm.complete&&cm.naturalWidth)prep();else cm.addEventListener('load',prep,{once:true});
        im.style.left=(k[3]*100)+'%';im.style.top=(k[4]*100)+'%';im.style.width=(k[5]*100)+'%';im.style.height=(k[6]*100)+'%';wrap.appendChild(im);return im})}
-     const op=new Array(EZK.length).fill(0),B=.8,jy=this.ex>.3&&(this.frame>>3)%2?-(this.cv.clientHeight/H):0;
+     this._ezq=[];const op=new Array(EZK.length).fill(0),B=.8,jy=this.ex>.3&&(this.frame>>3)%2?-(this.cv.clientHeight/H):0;
      if(jy!==this.ezJ){this.ezJ=jy;const tf=jy?'translateY('+jy.toFixed(1)+'px)':'';this.ezEls.forEach(el=>{el.children[1].style.transform=tf;el.children[2].style.transform=tf})}
      /* exact picture when the ball sits on a yard line; between lines use the one on the end-zone side (its outer edge stays off screen); quick fade when it swaps */
      if(!this.ezOp)this.ezOp=new Array(EZK.length).fill(0);
@@ -3115,12 +3115,17 @@ const BG={on:false,W:0,H:0,cam:20,target:20,ex:0,conf:[],frame:0,
      this.ezEls.forEach((el,i)=>{const k=EZK[i],s=k[5]*W/10,dx=(k[1]-cam)*s;/* fully off screen at the 10, fully in at the goal line */
        if(op[i]<.01||Math.abs(dx)>=W||Math.abs(k[1]-cam)>10){if(el.style.visibility!=='hidden')el.style.visibility='hidden';return}
        el.style.visibility='visible';el.style.opacity=op[i]>.99?'':op[i].toFixed(2);el.style.transform='translateX('+(dx*fw).toFixed(1)+'px)';
-       const F=el._f;if(F&&F.pts&&F.pts.length&&F.cols!==this.cols&&this.cols){F.cols=this.cols;const g=F.cc.getContext('2d');g.clearRect(0,0,F.cc.width,F.cc.height);
+       const F=el._f;if(F&&F.prep&&F.pts&&(F.w!==Math.max(8,Math.round(k[5]*W))||F.h!==Math.max(8,Math.round(k[6]*H))))F.prep();
+       if(F&&F.pts&&F.pts.length&&F.cols!==this.cols&&this.cols){F.cols=this.cols;const g=F.cc.getContext('2d');g.clearRect(0,0,F.cc.width,F.cc.height);
          for(const p of F.pts){const px=p%F.w,py=Math.floor(p/F.w);let col=this.cols[Math.floor(Math.random()*this.cols.length)];if((py-F.top[px])%3===2)col=shade(col,.55);g.fillStyle=col;g.fillRect(px,py,1,1)}}
-       if(F&&F.pts&&F.pts.length){const c=F.cv.getContext('2d');c.clearRect(0,0,F.cv.width,F.cv.height);
-         const n=Math.max(1,Math.round((3+this.ex*40)*F.pts.length/(W*(this.sB-this.sT||40))*1.4));
-         for(let q=0;q<n;q++){const p=F.pts[Math.floor(Math.random()*F.pts.length)];c.fillStyle=Math.random()<.7?'#ffffff':'#ffe98a';c.fillRect(p%F.w,Math.floor(p/F.w),1,1)}}})}
+       if(F&&F.pts&&F.pts.length&&F.cols)this._ezq.push({F,x:Math.round(k[3]*W+dx),y:Math.round(k[4]*H),a:op[i]>.99?1:op[i]})})}
     {const cx=this.pc;cx.clearRect(0,0,W,H);
+    /* end-zone fans + camera flashes, whole game pixels on the same grid as the back crowd */
+    if(this._ezq&&this._ezq.length){const jb=this.ex>.3&&(this.frame>>3)%2?-1:0;
+      for(const q of this._ezq){const F=q.F;cx.globalAlpha=q.a;cx.drawImage(F.cc,q.x,q.y+jb);
+        const n=Math.max(1,Math.round((3+this.ex*40)*F.pts.length/(W*(this.sB-this.sT||40))*1.4));
+        for(let m=0;m<n;m++){const p=F.pts[Math.floor(Math.random()*F.pts.length)];cx.fillStyle=Math.random()<.7?'#ffffff':'#ffe98a';cx.fillRect(q.x+p%F.w,q.y+jb+Math.floor(p/F.w),1,1)}}
+      cx.globalAlpha=1}
     /* goal posts at the back of each end zone */
     {const scr=(X,dz)=>{const yy=(D+o)/(dz/Dz+1)-o,s=sN*(yy+o)/(D+o);return [W/2-.5+(X-cam)*s,hz+yy,s]};
      const line=(a,b,t,col)=>{const n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])))+1;cx.fillStyle=col;for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;cx.fillRect(Math.round(x-t/2),Math.round(y-t/2),Math.max(1,Math.round(t)),Math.max(1,Math.round(t)))}};
